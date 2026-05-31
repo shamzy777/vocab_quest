@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const learnedCount = StorageService.getLearnedWords().length;
         const streakCount = StorageService.getStreak();
         const dailyStatus = StorageService.getDailyStatus();
-        const totalWords = typeof wordList !== 'undefined' ? wordList.length : 1945;
+        const totalWords = typeof wordList !== 'undefined' ? wordList.length : 4008;
         const today = new Date().toLocaleDateString();
         
         const isTaskDone = dailyStatus.learnCompleted && dailyStatus.reviewCompleted ? '✅ 已完成' : '❌ 未完成 (請確認新單字與複習皆為綠燈)';
@@ -123,7 +123,7 @@ function updateStats() {
     if (displayLearned) displayLearned.textContent = learnedCount;
     if (displayStreak) displayStreak.textContent = streakCount;
     
-    const totalWords = typeof wordList !== 'undefined' ? wordList.length : 1945;
+    const totalWords = typeof wordList !== 'undefined' ? wordList.length : 4008;
     const progressPercent = totalWords > 0 ? (learnedCount / totalWords) * 100 : 0;
     const progressBar = document.getElementById('overall-progress');
     if (progressBar) {
