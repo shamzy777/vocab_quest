@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocab Quest 7000 | 遊戲化單字學習</title>
+    <meta name="description" content="高中學測指考7000單字闖關學習平台">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Vocab Quest 7000 ⚔️</div>
+        <div class="stats">
+            <span class="streak" title="連續登入天數">🔥 <span id="streak-count">0</span> 天</span>
+            <span class="learned" title="已學單字量">📚 <span id="learned-count">0</span> 字</span>
+        </div>
+    </header>
+
+    <main id="app">
+        <!-- 首頁 (主選單) -->
+        <section id="home-view" class="view active">
+            <h1 class="welcome-title">準備好今天的挑戰了嗎？</h1>
+            
+            <div class="progress-card">
+                <h3>🏆 我的學習進度</h3>
+                <div class="progress-info">
+                    <span>已學習：<span id="learned-count-display">0</span> / 4008</span>
+                    <span>🔥 連續打卡：<span id="streak-count-display">0</span> 天</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="overall-progress" class="fill"></div>
+                </div>
+                <div class="daily-task-status" style="margin-top: 1rem; font-size: 0.95rem; color: var(--text-main); font-weight: bold; background: var(--bg-color); padding: 0.8rem; border-radius: 10px;">
+                    今日任務：
+                    <span id="task-learn-status" style="margin-right: 1rem;">❌ 學習新單字</span>
+                    <span id="task-review-status">❌ 每日複習</span>
+                </div>
+            </div>
+
+            <div class="menu">
+                <button id="btn-learn" class="btn primary">學習新單字 (5)</button>
+                <button id="btn-review" class="btn secondary">每日複習 (3+2)</button>
+                <div class="menu-row">
+                    <button id="btn-wordbook" class="btn outline">我的單字本</button>
+                    <button id="btn-mistakes" class="btn outline">錯題本</button>
+                </div>
+                <button id="btn-export-report" class="btn outline" style="border-color: var(--secondary-color); color: var(--secondary-color); margin-top: 1rem;">📤 複製今日學習報告</button>
+            </div>
+        </section>
+
+        <!-- 學習視圖 (將由 learn.js 接管) -->
+        <section id="learn-view" class="view hidden">
+            <div class="card-container">
+                <h2 id="learn-word">Word</h2>
+                <p id="learn-pos" class="pos">v.</p>
+                <p id="learn-translation" class="translation">翻譯</p>
+                <div class="example-box">
+                    <p id="learn-example-en">Example sentence.</p>
+                    <p id="learn-example-tw" class="tw-text">例句翻譯。</p>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button id="btn-next-word" class="btn primary">下一個</button>
+                <button id="btn-back-home" class="btn outline">返回首頁</button>
+            </div>
+        </section>
+        </section>
+
+        <!-- 練習視圖 (選擇題) -->
+        <section id="practice-mc-view" class="view hidden">
+            <div class="practice-container">
+                <h2>選擇題練習</h2>
+                <div class="progress-bar"><div id="mc-progress" class="fill"></div></div>
+                <div class="example-box">
+                    <p id="mc-example-en" class="question-text">Example ___ sentence.</p>
+                </div>
+                <div id="mc-options" class="options-grid">
+                    <!-- 按鈕由 JS 動態生成 -->
+                </div>
+            </div>
+            <div class="action-buttons" style="margin-top: 2rem; justify-content: center;">
+                <button id="btn-mc-next" class="btn primary hidden">下一題</button>
+            </div>
+        </section>
+
+        <!-- 練習視圖 (配對題) -->
+        <section id="practice-match-view" class="view hidden">
+            <div class="practice-container">
+                <h2>配對練習</h2>
+                <p style="margin-bottom: 1rem; color: var(--text-muted);">請找出對應的英文與中文</p>
+                <div class="match-grid">
+                    <div id="match-en-col" class="match-col">
+                        <!-- English buttons -->
+                    </div>
+                    <div id="match-tw-col" class="match-col">
+                        <!-- Chinese buttons -->
+                    </div>
+                </div>
+            </div>
+            <div class="action-buttons" style="margin-top: 2rem; justify-content: center;">
+                <button id="btn-match-next" class="btn primary hidden">進入下一題</button>
+            </div>
+        </section>
+
+        <!-- 練習視圖 (填空題) -->
+        <section id="practice-fill-view" class="view hidden">
+            <div class="practice-container">
+                <h2>填空練習</h2>
+                <div class="progress-bar"><div id="fill-progress" class="fill"></div></div>
+                <div class="example-box">
+                    <p id="fill-example-en" class="question-text">Example ___ sentence.</p>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="fill-input" placeholder="輸入單字..." autocomplete="off">
+                    <button id="btn-fill-submit" class="btn primary" style="width: auto;">提交</button>
+                </div>
+                <p id="fill-feedback" class="feedback-text"></p>
+            </div>
+            <div class="action-buttons" style="margin-top: 2rem; justify-content: center;">
+                <button id="btn-fill-next" class="btn primary hidden">下一題</button>
+            </div>
+        </section>
+
+        <!-- 完成視圖 -->
+        <section id="complete-view" class="view hidden">
+            <div class="card-container text-center">
+                <h2>🎉 完成今日任務！</h2>
+                <p>你已經學會了 5 個新單字！</p>
+                <div id="learned-summary" class="word-list"></div>
+            </div>
+            <div class="action-buttons">
+                <button id="btn-complete-home" class="btn primary">回首頁</button>
+            </div>
+        </section>
+
+        <!-- 單字本視圖 -->
+        <section id="wordbook-view" class="view hidden">
+            <div class="card-container">
+                <h2>📖 我的單字本</h2>
+                <p>已學習的單字清單</p>
+                <div id="wordbook-list" class="book-list"></div>
+            </div>
+            <div class="action-buttons" style="margin-top: 2rem; justify-content: center;">
+                <button class="btn outline btn-back-home-general">返回首頁</button>
+            </div>
+        </section>
+
+        <!-- 錯題本視圖 -->
+        <section id="mistakes-view" class="view hidden">
+            <div class="card-container">
+                <h2>⚠️ 錯題本</h2>
+                <p>需要加強的單字</p>
+                <div id="mistakes-list" class="book-list"></div>
+            </div>
+            <div class="action-buttons" style="margin-top: 2rem; justify-content: center;">
+                <button class="btn outline btn-back-home-general">返回首頁</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/learn.js"></script>
+    <!-- 未來會加入 review.js -->
+</body>
+</html>

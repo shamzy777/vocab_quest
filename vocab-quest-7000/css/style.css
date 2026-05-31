@@ -1,0 +1,452 @@
+:root {
+    --primary-color: #6C5CE7;
+    --primary-hover: #5849C4;
+    --secondary-color: #00CEC9;
+    --secondary-hover: #00B5B0;
+    --danger-color: #FF7675;
+    --bg-color: #F8F9FA;
+    --card-bg: #FFFFFF;
+    --text-main: #2D3436;
+    --text-muted: #636E72;
+    --white: #FFFFFF;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Nunito', 'Microsoft JhengHei', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    line-height: 1.6;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background: var(--white);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-weight: 900;
+    font-size: 1.5rem;
+    color: var(--primary-color);
+}
+
+.stats span {
+    font-weight: 700;
+    margin-left: 1rem;
+    background: var(--bg-color);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+.view {
+    display: none;
+    padding: 2rem 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.view.active {
+    display: block;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.welcome-title {
+    margin-bottom: 2rem;
+    font-size: 2rem;
+    color: var(--text-main);
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.menu-row {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+/* 按鈕設計 */
+.btn {
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    font-family: inherit;
+    width: 100%;
+}
+
+.menu-row .btn {
+    width: auto;
+    flex: 1;
+}
+
+.btn.primary {
+    background: var(--primary-color);
+    color: var(--white);
+    box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+}
+
+.btn.primary:hover {
+    background: var(--primary-hover);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(108, 92, 231, 0.4);
+}
+
+.btn.secondary {
+    background: var(--secondary-color);
+    color: var(--white);
+    box-shadow: 0 4px 15px rgba(0, 206, 201, 0.3);
+}
+
+.btn.secondary:hover {
+    background: var(--secondary-hover);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 206, 201, 0.4);
+}
+
+.btn.outline {
+    background: transparent;
+    color: var(--text-muted);
+    border: 2px solid #DFE6E9;
+}
+
+.btn.outline:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    transform: translateY(-2px);
+}
+
+/* 卡片設計 */
+.card-container {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 3rem 2rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+}
+
+#learn-word {
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+}
+
+.pos {
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 0.5rem;
+}
+
+.translation {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+
+.example-box {
+    background: var(--bg-color);
+    padding: 1.5rem;
+    border-radius: 15px;
+    text-align: left;
+    border-left: 4px solid var(--secondary-color);
+}
+
+.tw-text {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 練習區塊樣式 */
+.practice-container {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.practice-container h2 {
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #DFE6E9;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.progress-bar .fill {
+    height: 100%;
+    background: var(--primary-color);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.question-text {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.option-btn {
+    padding: 1rem;
+    border: 2px solid #DFE6E9;
+    background: var(--white);
+    border-radius: 15px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    color: var(--text-main);
+}
+
+.option-btn:hover:not(:disabled) {
+    border-color: var(--primary-color);
+    background: #F0F0FF;
+}
+
+.option-btn.correct {
+    background: var(--secondary-color);
+    color: white;
+    border-color: var(--secondary-color);
+}
+
+.option-btn.wrong {
+    background: var(--danger-color);
+    color: white;
+    border-color: var(--danger-color);
+}
+
+.option-btn:disabled {
+    cursor: default;
+}
+
+.input-group {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.input-group input {
+    flex: 1;
+    padding: 1rem;
+    border: 2px solid #DFE6E9;
+    border-radius: 15px;
+    font-size: 1.1rem;
+    font-family: inherit;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.feedback-text {
+    margin-top: 1rem;
+    font-weight: bold;
+    min-height: 1.5rem;
+    font-size: 1.1rem;
+}
+
+.feedback-text.correct {
+    color: var(--secondary-color);
+}
+
+.feedback-text.wrong {
+    color: var(--danger-color);
+}
+
+.word-list {
+    margin-top: 1.5rem;
+    text-align: left;
+    background: var(--bg-color);
+    padding: 1rem;
+    border-radius: 15px;
+}
+
+.word-list-item {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #DFE6E9;
+    font-size: 1.1rem;
+}
+
+.word-list-item:last-child {
+    border-bottom: none;
+}
+
+/* 配對練習樣式 */
+.match-grid {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.match-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    flex: 1;
+}
+
+.match-btn {
+    padding: 1rem;
+    border: 2px solid #DFE6E9;
+    background: var(--white);
+    border-radius: 15px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    color: var(--text-main);
+}
+
+.match-btn:hover:not(:disabled):not(.selected):not(.matched) {
+    border-color: var(--primary-color);
+    background: #F0F0FF;
+}
+
+.match-btn.selected {
+    border-color: var(--primary-color);
+    background: var(--primary-color);
+    color: var(--white);
+}
+
+.match-btn.matched {
+    border-color: var(--secondary-color);
+    background: var(--secondary-color);
+    color: var(--white);
+    opacity: 0.5;
+    cursor: default;
+}
+
+.match-btn.wrong-match {
+    animation: shake 0.4s;
+    background: var(--danger-color);
+    border-color: var(--danger-color);
+    color: var(--white);
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+    100% { transform: translateX(0); }
+}
+
+/* 單字本與錯題本樣式 */
+.book-list {
+    margin-top: 1.5rem;
+    max-height: 400px;
+    overflow-y: auto;
+    text-align: left;
+    background: var(--bg-color);
+    padding: 1rem;
+    border-radius: 15px;
+}
+
+.book-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid #DFE6E9;
+}
+
+.book-list-item:last-child {
+    border-bottom: none;
+}
+
+.book-word-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.book-word {
+    font-weight: bold;
+    font-size: 1.2rem;
+    color: var(--primary-color);
+}
+
+.book-trans {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.mistake-count {
+    background: var(--danger-color);
+    color: white;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+/* 進度卡片樣式 */
+.progress-card {
+    background: var(--card-bg);
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    text-align: left;
+}
+
+.progress-card h3 {
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+    color: var(--text-muted);
+}
+
