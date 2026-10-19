@@ -7,6 +7,122 @@ let currentMCIndex = 0;
 let currentFillIndex = 0;
 let currentMode = 'learn'; // 'learn' 或 'review'
 
+function getClozeHint(word, mistakeCount, answerText = '') {
+    const wordText = answerText || word['英文單字 (Vocabulary)'] || word.word || '';
+    const meaning = word['中文解釋 (Chinese Meaning)'] || word.translation || '';
+    const firstLetter = wordText.charAt(0).toUpperCase();
+    const lastLetter = wordText.charAt(wordText.length - 1).toLowerCase();
+
+    if (mistakeCount >= 8) {
+        return { level: 'answer', text: `正確答案是 ${wordText}。` };
+    }
+    if (mistakeCount >= 5) {
+        return { level: 'strong', text: `提示：${meaning}，首字母 ${firstLetter}，尾字母 ${lastLetter}。` };
+    }
+    if (mistakeCount >= 2) {
+        return { level: 'basic', text: `提示：${meaning}，首字母 ${firstLetter}。` };
+    }
+    return { level: 'none', text: '' };
+}
+
+function rankReviewWordIds(learnedIds, mistakes, reviewMeta) {
+    return [...new Set(learnedIds)].sort((a, b) => {
+        const mistakeDifference = (mistakes[b] || 0) - (mistakes[a] || 0);
+        if (mistakeDifference !== 0) return mistakeDifference;
+
+        const aMeta = reviewMeta[a] || {};
+        const bMeta = reviewMeta[b] || {};
+        const recentMistakeDifference = (bMeta.lastMistakeAt || 0) - (aMeta.lastMistakeAt || 0);
+        if (recentMistakeDifference !== 0) return recentMistakeDifference;
+
+        const reviewGapDifference = (aMeta.lastReviewedAt || 0) - (bMeta.lastReviewedAt || 0);
+        if (reviewGapDifference !== 0) return reviewGapDifference;
+
+        return a - b;
+    });
+}
+
+function escapeRegExp(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function expandOptionalNotation(value) {
+    const match = value.match(/\(([^()]*)\)/);
+    if (!match) return [value];
+
+    const withoutOptional = value.replace(match[0], '');
+    const withOptional = value.replace(match[0], match[1]);
+    return [
+        ...expandOptionalNotation(withoutOptional),
+        ...expandOptionalNotation(withOptional)
+    ];
+}
+
+function getClozeWordForms(word) {
+    const wordText = word['英文單字 (Vocabulary)'] || word.word || '';
+    const forms = new Set();
+
+    wordText.split('/').forEach(alternative => {
+        expandOptionalNotation(alternative.trim()).forEach(form => {
+            const cleanForm = form.trim();
+            if (cleanForm) forms.add(cleanForm);
+        });
+    });
+
+    [...forms].forEach(base => {
+        if (!/^[A-Za-z]+$/.test(base)) return;
+        const lower = base.toLowerCase();
+
+        if (/[^aeiou]y$/i.test(lower)) forms.add(`${base.slice(0, -1)}ies`);
+        else if (/(s|x|z|ch|sh|o)$/i.test(lower)) forms.add(`${base}es`);
+        else forms.add(`${base}s`);
+
+        if (/[^aeiou]y$/i.test(lower)) forms.add(`${base.slice(0, -1)}ied`);
+        else if (/e$/i.test(lower)) forms.add(`${base}d`);
+        else forms.add(`${base}ed`);
+
+        if (/e$/i.test(lower) && !/ee$/i.test(lower)) forms.add(`${base.slice(0, -1)}ing`);
+        else forms.add(`${base}ing`);
+
+        if (/[aeiou][^aeiouywx]$/i.test(lower)) {
+            const finalLetter = base.slice(-1);
+            forms.add(`${base}${finalLetter}ed`);
+            forms.add(`${base}${finalLetter}ing`);
+        }
+    });
+
+    return [...forms];
+}
+
+function createClozeQuestion(word) {
+    const example = (word.example_en || '').trim();
+    const meaning = word['中文解釋 (Chinese Meaning)'] || word.translation || '這個意思';
+    const forms = getClozeWordForms(word);
+    const alternatives = [...forms].sort((a, b) => b.length - a.length).map(escapeRegExp);
+
+    if (example && alternatives.length > 0) {
+        const matcher = new RegExp(`(^|[^A-Za-z])(${alternatives.join('|')})(?=$|[^A-Za-z])`, 'i');
+        const match = example.match(matcher);
+        if (match) {
+            const answer = match[2];
+            return {
+                sentence: example.replace(matcher, (_full, prefix) => `${prefix}___`),
+                answer,
+                acceptedAnswers: [answer.toLowerCase()],
+                source: 'example'
+            };
+        }
+    }
+
+    const fallbackAnswer = forms[0] || (word['英文單字 (Vocabulary)'] || word.word || '');
+    return {
+        sentence: `Type the English word for “${meaning}”: ___`,
+        answer: fallbackAnswer,
+        acceptedAnswers: [...new Set([...forms, fallbackAnswer].filter(Boolean).map(form => form.toLowerCase()))],
+        source: 'fallback'
+    };
+}
+
 // 從 main.js 取得全域物件與切換函數
 // 假設 switchView 已經在 main.js 定義為全域函數
 
@@ -30,6 +146,7 @@ function startLearningFlow() {
     
     // 開始第一階段：看字卡學習
     switchView('learn-view');
+    updateQuestTrail(1);
     showLearnCard();
 }
 
@@ -38,26 +155,19 @@ function startReviewFlow() {
     
     const learnedIds = StorageService.getLearnedWords();
     const mistakesObj = StorageService.getMistakes();
-    const mistakeIds = Object.keys(mistakesObj).map(id => parseInt(id));
+    const reviewMeta = StorageService.getReviewMeta();
     
     if (learnedIds.length === 0) {
         alert("你還沒有學習任何單字，先去「學習新單字」吧！");
         return;
     }
     
-    // 挑選最多 2 個錯題 (必須是已學習過的)
-    let availableMistakes = mistakeIds.filter(id => learnedIds.includes(id));
-    availableMistakes = availableMistakes.sort(() => 0.5 - Math.random());
-    const selectedMistakes = availableMistakes.slice(0, 2);
-    
-    // 挑選其他已學習的單字補足 5 個 (排除剛選的錯題)
-    let remainingLearned = learnedIds.filter(id => !selectedMistakes.includes(id));
-    remainingLearned = remainingLearned.sort(() => 0.5 - Math.random());
-    
-    const neededLearnedCount = WORDS_PER_DAY - selectedMistakes.length;
-    const selectedLearned = remainingLearned.slice(0, neededLearnedCount);
-    
-    const finalIds = [...selectedMistakes, ...selectedLearned];
+    // 錯誤次數是主要排序；同分時再看最近答錯與距離上次複習的時間。
+    // 沒有錯誤紀錄的已學單字仍會自然補足剩餘名額。
+    const availableWordIds = new Set(wordList.map(word => word.id));
+    const finalIds = rankReviewWordIds(learnedIds, mistakesObj, reviewMeta)
+        .filter(id => availableWordIds.has(id))
+        .slice(0, WORDS_PER_DAY);
     
     // 將 ID 轉換回 wordObj
     currentBatch = finalIds.map(id => wordList.find(w => w.id === id)).filter(w => w);
@@ -80,13 +190,19 @@ function showLearnCard() {
     }
     
     const word = currentBatch[currentLearnIndex];
+    const total = currentBatch.length;
+    const current = currentLearnIndex + 1;
+    updatePracticeHeader(1, '單字卡', current, total, (current / total) * 25);
     document.getElementById('learn-word').textContent = word['英文單字 (Vocabulary)'] || word.word;
     document.getElementById('learn-pos').textContent = word['詞性 (Part of Speech)'] || word.pos || '';
     document.getElementById('learn-translation').textContent = word['中文解釋 (Chinese Meaning)'] || word.translation;
     document.getElementById('learn-example-en').textContent = word.example_en || 'No example available.';
     document.getElementById('learn-example-tw').textContent = word.example_tw || '';
+
+    restartMotion(document.getElementById('learn-card'));
     
     const nextBtn = document.getElementById('btn-next-word');
+    nextBtn.textContent = current === total ? '進入選擇題' : '下一張單字卡';
     nextBtn.onclick = () => {
         currentLearnIndex++;
         showLearnCard();
@@ -107,28 +223,21 @@ function showMCQuestion() {
         return;
     }
     
-    // 更新進度條
-    const progress = ((currentMCIndex) / currentBatch.length) * 100;
-    document.getElementById('mc-progress').style.width = `${progress}%`;
+    const current = currentMCIndex + 1;
+    const total = currentBatch.length;
+    updatePracticeHeader(2, '選擇題', current, total, 25 + (current / total) * 25);
     
     const targetWordObj = currentBatch[currentMCIndex];
     const targetWordStr = targetWordObj['英文單字 (Vocabulary)'] || targetWordObj.word;
-    const exampleEn = targetWordObj.example_en || '';
-    
-    // 挖空例句 (不區分大小寫取代)
-    const regex = new RegExp(`\\b${targetWordStr}\\b`, 'gi');
-    let blankedSentence = exampleEn.replace(regex, '___');
-    if (blankedSentence === exampleEn) {
-        // 如果精準匹配失敗，使用寬鬆匹配 (例如單字有變化形如 verb+s)
-        const looseRegex = new RegExp(targetWordStr, 'gi');
-        blankedSentence = exampleEn.replace(looseRegex, '___');
-    }
-    
-    document.getElementById('mc-example-en').textContent = blankedSentence;
+    const clozeQuestion = createClozeQuestion(targetWordObj);
+    document.getElementById('mc-example-en').textContent = clozeQuestion.sentence;
     
     // 產生選項
     const optionsContainer = document.getElementById('mc-options');
     optionsContainer.innerHTML = '';
+    const feedback = document.getElementById('mc-feedback');
+    feedback.textContent = '';
+    feedback.className = 'feedback-text';
     
     // 隨機抓 3 個錯誤選項
     let wrongOptions = wordList.filter(w => w.id !== targetWordObj.id);
@@ -153,20 +262,31 @@ function showMCQuestion() {
                 // 答對了
                 answered = true;
                 btn.classList.add('correct');
+                btn.setAttribute('aria-label', `${btn.textContent}，正確答案`);
+                feedback.textContent = `答對了。${targetWordStr} 正是句中缺少的單字。`;
+                feedback.className = 'feedback-text correct';
+                restartMotion(btn, 'feedback-correct');
                 // 標示其他選項為 disabled
                 Array.from(optionsContainer.children).forEach(childBtn => {
                     childBtn.disabled = true;
                 });
                 nextBtn.classList.remove('hidden');
+                nextBtn.focus();
             } else {
                 // 答錯了
                 btn.classList.add('wrong');
+                btn.setAttribute('aria-label', `${btn.textContent}，答案不正確`);
                 btn.disabled = true; // 讓點過的錯誤選項不能再點
                 StorageService.addMistake(targetWordObj.id);
+                feedback.textContent = `再試一次。${btn.textContent} 不是這題的答案。`;
+                feedback.className = 'feedback-text wrong';
+                restartMotion(btn, 'feedback-wrong');
             }
         };
         optionsContainer.appendChild(btn);
     });
+
+    restartMotion(document.getElementById('mc-card'));
     
     nextBtn.onclick = () => {
         currentMCIndex++;
@@ -184,6 +304,7 @@ function startMatchPractice() {
     matchPairsFound = 0;
     selectedEnBtn = null;
     selectedTwBtn = null;
+    updatePracticeHeader(3, '配對練習', 0, currentBatch.length, 50);
     
     const enCol = document.getElementById('match-en-col');
     const twCol = document.getElementById('match-tw-col');
@@ -196,6 +317,9 @@ function startMatchPractice() {
     
     const nextBtn = document.getElementById('btn-match-next');
     nextBtn.classList.add('hidden');
+    const feedback = document.getElementById('match-feedback');
+    feedback.textContent = '尚未完成任何配對。';
+    feedback.className = 'feedback-text';
     
     enWords.forEach(word => {
         const btn = document.createElement('button');
@@ -206,8 +330,12 @@ function startMatchPractice() {
         btn.onclick = () => {
             if (btn.classList.contains('matched')) return;
             // Deselect other EN
-            Array.from(enCol.children).forEach(c => c.classList.remove('selected'));
+            Array.from(enCol.children).forEach(c => {
+                c.classList.remove('selected');
+                c.setAttribute('aria-pressed', 'false');
+            });
             btn.classList.add('selected');
+            btn.setAttribute('aria-pressed', 'true');
             selectedEnBtn = btn;
             checkMatch();
         };
@@ -219,17 +347,25 @@ function startMatchPractice() {
         btn.className = 'match-btn';
         btn.textContent = word['中文解釋 (Chinese Meaning)'] || word.translation;
         btn.dataset.id = word.id;
+        btn.setAttribute('aria-pressed', 'false');
         
         btn.onclick = () => {
             if (btn.classList.contains('matched')) return;
             // Deselect other TW
-            Array.from(twCol.children).forEach(c => c.classList.remove('selected'));
+            Array.from(twCol.children).forEach(c => {
+                c.classList.remove('selected');
+                c.setAttribute('aria-pressed', 'false');
+            });
             btn.classList.add('selected');
+            btn.setAttribute('aria-pressed', 'true');
             selectedTwBtn = btn;
             checkMatch();
         };
         twCol.appendChild(btn);
     });
+
+    Array.from(enCol.children).forEach(btn => btn.setAttribute('aria-pressed', 'false'));
+    restartMotion(document.getElementById('match-card'));
     
     nextBtn.onclick = () => {
         startFillPractice();
@@ -244,9 +380,16 @@ function checkMatch() {
             selectedTwBtn.classList.remove('selected');
             selectedEnBtn.classList.add('matched');
             selectedTwBtn.classList.add('matched');
+            selectedEnBtn.setAttribute('aria-pressed', 'false');
+            selectedTwBtn.setAttribute('aria-pressed', 'false');
             selectedEnBtn.disabled = true;
             selectedTwBtn.disabled = true;
             matchPairsFound++;
+            updatePracticeHeader(3, '配對練習', matchPairsFound, currentBatch.length, 50 + (matchPairsFound / currentBatch.length) * 25);
+            const feedback = document.getElementById('match-feedback');
+            feedback.textContent = `配對成功，已完成 ${matchPairsFound} / ${currentBatch.length} 組。`;
+            feedback.className = 'feedback-text correct';
+            restartMotion(feedback, 'feedback-correct');
             
             selectedEnBtn = null;
             selectedTwBtn = null;
@@ -258,7 +401,13 @@ function checkMatch() {
             // 配對失敗
             selectedEnBtn.classList.add('wrong-match');
             selectedTwBtn.classList.add('wrong-match');
+            selectedEnBtn.setAttribute('aria-pressed', 'false');
+            selectedTwBtn.setAttribute('aria-pressed', 'false');
             StorageService.addMistake(parseInt(selectedEnBtn.dataset.id));
+            const feedback = document.getElementById('match-feedback');
+            feedback.textContent = '這兩個答案不是一組，請再試一次。';
+            feedback.className = 'feedback-text wrong';
+            restartMotion(feedback, 'feedback-wrong');
             
             const tempEn = selectedEnBtn;
             const tempTw = selectedTwBtn;
@@ -289,23 +438,13 @@ function showFillQuestion() {
         return;
     }
     
-    // 更新進度條
-    const progress = ((currentFillIndex) / currentBatch.length) * 100;
-    document.getElementById('fill-progress').style.width = `${progress}%`;
+    const current = currentFillIndex + 1;
+    const total = currentBatch.length;
+    updatePracticeHeader(4, '填空題', current, total, 75 + (current / total) * 25);
     
     const targetWordObj = currentBatch[currentFillIndex];
-    const targetWordStr = targetWordObj['英文單字 (Vocabulary)'] || targetWordObj.word;
-    const exampleEn = targetWordObj.example_en || '';
-    
-    // 挖空例句
-    const regex = new RegExp(`\\b${targetWordStr}\\b`, 'gi');
-    let blankedSentence = exampleEn.replace(regex, '___');
-    if (blankedSentence === exampleEn) {
-        const looseRegex = new RegExp(targetWordStr, 'gi');
-        blankedSentence = exampleEn.replace(looseRegex, '___');
-    }
-    
-    document.getElementById('fill-example-en').textContent = blankedSentence;
+    const clozeQuestion = createClozeQuestion(targetWordObj);
+    document.getElementById('fill-example-en').textContent = clozeQuestion.sentence;
     
     const inputField = document.getElementById('fill-input');
     const submitBtn = document.getElementById('btn-fill-submit');
@@ -318,10 +457,9 @@ function showFillQuestion() {
     nextBtn.classList.add('hidden');
     feedback.textContent = '';
     feedback.className = 'feedback-text';
+    restartMotion(document.getElementById('fill-card'));
     
     inputField.focus();
-    
-    let currentFillMistakes = 0;
     
     // 綁定 Enter 鍵
     inputField.onkeypress = (e) => {
@@ -332,15 +470,15 @@ function showFillQuestion() {
     
     submitBtn.onclick = () => {
         const userAnswer = inputField.value.trim().toLowerCase();
-        const correctAnswer = targetWordStr.toLowerCase();
         
         if (userAnswer === '') return; // 不允許空白提交
         
-        if (userAnswer === correctAnswer) {
+        if (clozeQuestion.acceptedAnswers.includes(userAnswer)) {
             inputField.disabled = true;
             submitBtn.disabled = true;
-            feedback.textContent = '✅ 正確！';
+            feedback.textContent = `答對了。正確答案是 ${clozeQuestion.answer}。`;
             feedback.className = 'feedback-text correct';
+            restartMotion(document.getElementById('fill-card'), 'feedback-correct');
             
             nextBtn.classList.remove('hidden');
             // 綁定 Enter 給 Next button
@@ -352,17 +490,15 @@ function showFillQuestion() {
                 }
             };
         } else {
-            currentFillMistakes++;
-            StorageService.addMistake(targetWordObj.id);
+            const cumulativeMistakes = StorageService.addMistake(targetWordObj.id);
             inputField.select(); // 全選方便修改
-            
-            if (currentFillMistakes === 1) {
-                feedback.textContent = `❌ 錯誤！提示：首字母是 ${correctAnswer.charAt(0).toUpperCase()}`;
-            } else if (currentFillMistakes >= 2) {
-                const transStr = targetWordObj['中文解釋 (Chinese Meaning)'] || targetWordObj.translation;
-                feedback.textContent = `❌ 錯誤！提示：${transStr} (${correctAnswer.charAt(0).toUpperCase()}...)`;
-            }
+
+            const hint = getClozeHint(targetWordObj, cumulativeMistakes, clozeQuestion.answer);
+            feedback.textContent = hint.text
+                ? `還不正確。${hint.text}`
+                : '還不正確。再試一次。';
             feedback.className = 'feedback-text wrong';
+            restartMotion(document.getElementById('fill-card'), 'feedback-wrong');
         }
     };
     
@@ -382,15 +518,18 @@ function finishLearningSession() {
         currentBatch.forEach(word => {
             StorageService.addLearnedWord(word.id);
         });
-        document.querySelector('#complete-view h2').textContent = '🎉 完成今日任務！';
+        document.querySelector('#complete-view h1').textContent = '完成今日任務';
         document.querySelector('#complete-view p').textContent = `你已經學會了 ${currentBatch.length} 個新單字！`;
     } else {
-        document.querySelector('#complete-view h2').textContent = '🎉 完成每日複習！';
+        StorageService.recordReviewedWords(currentBatch.map(word => word.id));
+        document.querySelector('#complete-view h1').textContent = '完成每日複習';
         document.querySelector('#complete-view p').textContent = `你複習了 ${currentBatch.length} 個單字！`;
     }
     
     // 記錄今日任務進度 (若兩項都完成則自動增加連勝)
     StorageService.recordDailyTask(currentMode);
+    updateQuestTrail(5, true);
+    announceToScreenReader(currentMode === 'learn' ? '已完成今日新單字任務。' : '已完成每日複習。');
     
     // 顯示單字總結
     const summaryContainer = document.getElementById('learned-summary');
