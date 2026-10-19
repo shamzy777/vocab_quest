@@ -528,6 +528,8 @@ function finishLearningSession() {
     
     // 記錄今日任務進度 (若兩項都完成則自動增加連勝)
     StorageService.recordDailyTask(currentMode);
+    const brickReward = typeof BrickRewards !== 'undefined' ? BrickRewards.claimDailyReward() : { granted: false };
+    if (typeof BrickRewards !== 'undefined') BrickRewards.renderReward(brickReward);
     updateQuestTrail(5, true);
     announceToScreenReader(currentMode === 'learn' ? '已完成今日新單字任務。' : '已完成每日複習。');
     

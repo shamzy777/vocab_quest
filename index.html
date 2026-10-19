@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/bricks.css">
 </head>
 <body>
     <header class="site-header">
@@ -85,6 +86,7 @@
 
             <nav class="library-actions" aria-label="學習工具">
                 <button id="btn-wordbook" class="utility-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h8a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3V4.5Z"/><path d="M16 8h3v10a2 2 0 0 1-2 2h-1"/></svg><span><strong>我的單字本</strong><small>查看已學單字</small></span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                <button id="btn-brick-builder" class="utility-action brick-entry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7v6H4zM13 11h7v6h-7zM7 14h7v6H7z"/><path d="M7 7V4h4v3M16 11V8h4v3"/></svg><span><strong>積木工坊 <span id="brick-new-badge" class="brick-new-badge hidden">新</span></strong><small>已收藏 <span id="brick-inventory-count">0</span> 塊積木</small></span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
                 <button id="btn-mistakes" class="utility-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3.5 19h17L12 4Z"/><path d="M12 9v4M12 16h.01"/></svg><span><strong>錯題本</strong><small>回到需要加強的字</small></span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
                 <button id="btn-export-report" class="utility-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/></svg><span><strong>學習報告</strong><small>複製今日摘要</small></span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
             </nav>
@@ -119,15 +121,18 @@
 
         <section id="complete-view" class="view hidden" aria-labelledby="complete-title">
             <div class="card-container completion-card"><span class="completion-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><h1 id="complete-title">完成今日任務</h1><p>你已經學會了 5 個新單字！</p><div id="learned-summary" class="word-list"></div></div>
+            <section id="brick-reward" class="brick-reward hidden" aria-live="polite"><div><h2>今日 Quest 完成！</h2><p>你獲得了 <strong id="brick-reward-count">0</strong> 塊積木</p></div><div id="brick-reward-list" class="brick-reward-list"></div><button type="button" class="btn secondary" id="btn-reward-builder">到積木工坊創作</button></section>
             <div class="action-buttons single-action"><button id="btn-complete-home" class="btn primary">回到今日任務</button></div>
         </section>
 
         <section id="wordbook-view" class="view collection-view hidden" aria-labelledby="wordbook-title"><div class="collection-heading"><div><h1 id="wordbook-title">我的單字本</h1><p>所有已學習的單字，最新的排在前面。</p></div><button class="btn text-btn btn-back-home-general">返回首頁</button></div><div id="wordbook-list" class="book-list"></div></section>
         <section id="mistakes-view" class="view collection-view hidden" aria-labelledby="mistakes-title"><div class="collection-heading"><div><h1 id="mistakes-title">錯題本</h1><p>先看最常出錯的單字，找出需要加強的地方。</p></div><button class="btn text-btn btn-back-home-general">返回首頁</button></div><div id="mistakes-list" class="book-list"></div></section>
+        <section id="brick-builder-view" class="view brick-builder-view hidden" aria-labelledby="brick-builder-title"><div class="collection-heading"><div><h1 id="brick-builder-title">積木工坊</h1><p>把每天完成任務得到的積木，排成自己的小作品。</p></div><button class="btn text-btn btn-back-home-general">返回首頁</button></div><div class="brick-builder-layout"><aside class="brick-inventory-panel" aria-labelledby="brick-inventory-title"><h2 id="brick-inventory-title">可用積木</h2><p id="brick-builder-status" class="brick-builder-status" aria-live="polite">選一塊積木，再點擊畫布格子。</p><div id="brick-inventory-list" class="brick-inventory-list"></div><h2 class="brick-placed-title">畫布上的積木</h2><div id="brick-placed-list" class="brick-placed-list"></div></aside><section class="brick-canvas-panel" aria-labelledby="brick-canvas-title"><div class="brick-canvas-heading"><div><h2 id="brick-canvas-title">我的作品</h2><p>積木會自動吸附到格子。</p></div><span class="brick-grid-size">12 × 10</span></div><div id="brick-canvas" class="brick-canvas" role="grid" aria-label="積木作品畫布"></div></section></div></section>
     </main>
 
     <div id="global-live-region" class="sr-only" aria-live="polite"></div>
     <script src="js/data.js"></script>
+    <script src="js/bricks.js"></script>
     <script src="js/main.js"></script>
     <script src="js/learn.js"></script>
 </body>

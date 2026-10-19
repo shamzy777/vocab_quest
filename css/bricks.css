@@ -1,0 +1,322 @@
+/* V5 builder: a small, flat toy-brick workspace that follows the V2 brand tokens. */
+.brick-entry strong {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.brick-new-badge {
+    padding: 1px 6px;
+    color: var(--ink);
+    background: var(--warning-soft);
+    border: 1px solid color-mix(in srgb, var(--warning) 28%, transparent);
+    border-radius: 999px;
+    font-size: .7rem;
+    font-weight: 800;
+}
+
+.brick-reward {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 18px;
+    width: min(760px, 100%);
+    margin: 18px auto 0;
+    padding: 18px 20px;
+    background: var(--brand-quiet);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+}
+
+.brick-reward h2,
+.brick-builder-view h2 {
+    color: var(--ink);
+    font-size: 1.05rem;
+    line-height: 1.25;
+}
+
+.brick-reward p,
+.brick-builder-view p {
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.brick-reward p {
+    margin-top: 3px;
+}
+
+.brick-reward p strong {
+    color: var(--brand);
+    font-size: 1.2rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.brick-reward-list {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+}
+
+.reward-brick {
+    display: inline-grid;
+    animation: brick-reveal 500ms var(--ease-spring) both;
+}
+
+.reward-brick:nth-child(2) { animation-delay: 90ms; }
+.reward-brick:nth-child(3) { animation-delay: 180ms; }
+.reward-brick:nth-child(4) { animation-delay: 270ms; }
+.reward-brick:nth-child(5) { animation-delay: 360ms; }
+
+@keyframes brick-reveal {
+    from { opacity: 0; transform: translateY(9px) scale(.82); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.brick-builder-view {
+    width: min(1120px, calc(100% - 48px));
+}
+
+.brick-builder-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    margin-top: 24px;
+}
+
+.brick-inventory-panel,
+.brick-canvas-panel {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+
+.brick-builder-status {
+    min-height: 44px;
+    margin-top: 8px;
+    font-size: .82rem !important;
+}
+
+.brick-inventory-list,
+.brick-placed-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.brick-inventory-item,
+.brick-placed-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 7px 8px;
+    color: var(--ink);
+    background: var(--ground);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.brick-inventory-item:hover,
+.brick-inventory-item.is-selected,
+.brick-placed-item:hover {
+    border-color: var(--brand);
+}
+
+.brick-inventory-item:focus-visible,
+.brick-placed-item:focus-visible,
+.brick-cell:focus-visible,
+.brick-remove:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--brand) 30%, transparent);
+    outline-offset: 2px;
+}
+
+.brick-inventory-item > span:last-child,
+.brick-placed-item > span:nth-child(2) {
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.brick-placed-title {
+    margin-top: 24px;
+}
+
+.brick-placed-item {
+    cursor: grab;
+}
+
+.brick-remove {
+    margin-left: auto;
+    padding: 4px 6px;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    font-size: .75rem;
+    cursor: pointer;
+}
+
+.brick-remove:hover { color: var(--error); }
+
+.brick-empty {
+    padding: 10px 0;
+    font-size: .82rem !important;
+}
+
+.brick-canvas-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.brick-grid-size {
+    flex: none;
+    padding: 4px 8px;
+    color: var(--muted);
+    background: var(--surface-quiet);
+    border-radius: 6px;
+    font-size: .78rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.brick-canvas {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: repeat(10, minmax(0, 1fr));
+    gap: 3px;
+    aspect-ratio: 12 / 10;
+    padding: 8px;
+    background: #f4f6f8;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.brick-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, .52);
+    border: 1px dashed #d9e1e5;
+    border-radius: 4px;
+    cursor: crosshair;
+}
+
+.brick-cell:hover,
+.brick-cell:focus-visible {
+    background: var(--brand-soft);
+}
+
+.brick-cell.is-occupied {
+    border-style: solid;
+}
+
+.brick-visual {
+    display: grid;
+    grid-template-columns: repeat(var(--brick-cols), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--brick-rows), minmax(0, 1fr));
+    width: 42px;
+    min-width: 32px;
+    max-width: 52px;
+    aspect-ratio: var(--brick-cols) / var(--brick-rows);
+    gap: 2px;
+}
+
+.brick-visual.is-compact {
+    width: 32px;
+    min-width: 32px;
+    max-width: 32px;
+}
+
+.brick-segment {
+    position: relative;
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    background: var(--brick-color);
+    border-radius: 4px;
+    border-bottom: 2px solid color-mix(in srgb, var(--brick-color) 72%, #17312d);
+}
+
+.brick-visual .brick-segment::after {
+    content: '';
+    position: absolute;
+    top: 22%;
+    left: 50%;
+    width: 32%;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, .3);
+    border-radius: 50%;
+}
+
+.brick-cell > .brick-segment {
+    width: 100%;
+    height: 100%;
+}
+
+.brick-cell > .brick-segment::after {
+    content: '';
+    position: absolute;
+    top: 18%;
+    left: 50%;
+    width: 28%;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, .3);
+    border-radius: 50%;
+}
+
+@media (max-width: 820px) {
+    .brick-builder-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .brick-inventory-panel { order: 2; }
+    .brick-canvas-panel { order: 1; }
+}
+
+@media (max-width: 540px) {
+    .brick-builder-view {
+        width: calc(100% - 32px);
+    }
+
+    .brick-reward {
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .brick-reward-list {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .brick-reward .btn {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .brick-inventory-panel,
+    .brick-canvas-panel {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .brick-canvas {
+        gap: 2px;
+        padding: 5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reward-brick { animation: none !important; }
+}

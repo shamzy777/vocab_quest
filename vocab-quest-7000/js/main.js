@@ -10,6 +10,9 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log("偵測到資料庫更新，已保留相容的學習進度。");
     }
 
+    // V5: 已完成但尚未打開 V5 的使用者，也能領取當天唯一獎勵。
+    if (typeof BrickRewards !== 'undefined') BrickRewards.claimDailyReward();
+
     // 1. 初始化統計數據 (從 data.js 的 StorageService 讀取)
     updateStats();
 
@@ -100,6 +103,8 @@ document.addEventListener('DOMContentLoaded', () => {
             updateStats(); // 回首頁時更新數據
         });
     });
+
+    if (typeof BrickRewards !== 'undefined') BrickRewards.init();
 });
 
 // 切換不同的 View (畫面)
@@ -235,6 +240,7 @@ function updateStats() {
     const reviewButton = document.getElementById('btn-review');
     if (learnButton) learnButton.textContent = dailyStatus.learnCompleted ? '再挑戰 5 個新單字' : '開始 5 個新單字';
     if (reviewButton) reviewButton.textContent = dailyStatus.reviewCompleted ? '再複習一次' : '開始每日複習';
+    if (typeof BrickRewards !== 'undefined') BrickRewards.updateHomeEntry();
 
     if (dailyStatus.learnCompleted) {
         updateQuestTrail(5, true);
