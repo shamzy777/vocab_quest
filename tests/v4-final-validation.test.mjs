@@ -107,7 +107,8 @@ function testRelativeAssets() {
     const html = fs.readFileSync(path.join(page.root, page.file), 'utf8');
     for (const [, asset] of html.matchAll(attributePattern)) {
       if (/^(?:https?:|#)/.test(asset)) continue;
-      assert.equal(fs.existsSync(path.resolve(page.root, asset)), true, `Missing asset: ${asset}`);
+      const localPath = asset.split('?')[0];
+      assert.equal(fs.existsSync(path.resolve(page.root, localPath)), true, `Missing asset: ${asset}`);
     }
   });
 }
