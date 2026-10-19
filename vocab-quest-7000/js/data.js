@@ -40084,33 +40084,119 @@ const wordList = [
 
 
 // LocalStorage Service - 負責處理進度儲存
+const STORAGE_NAMESPACE = 'vq:7000';
+const LEGACY_BACKUP_KEY = 'vq:legacyBackup';
+const storageKey = (name) => `${STORAGE_NAMESPACE}:${name}`;
+const readStoredJson = (name, fallback) => {
+  try {
+    const value = localStorage.getItem(storageKey(name));
+    return value === null ? fallback : JSON.parse(value);
+  } catch (error) {
+    console.warn(`無法讀取 ${storageKey(name)}，改用預設值。`, error);
+    return fallback;
+  }
+};
+
 const StorageService = {
-  getLearnedWords: () => JSON.parse(localStorage.getItem('learnedWords') || '[]'),
+  namespace: STORAGE_NAMESPACE,
+  key: storageKey,
+  migrateLegacyData: (compatibleLegacyVersions, currentDbVersion) => {
+    const legacyDbVersion = localStorage.getItem('dbVersion');
+    const compatibleVersions = Array.isArray(compatibleLegacyVersions)
+      ? compatibleLegacyVersions
+      : [compatibleLegacyVersions];
+    const canIdentifyLegacyOwner = compatibleVersions.includes(legacyDbVersion);
+    const legacyKeys = [
+      'learnedWords', 'mistakes', 'wordReviewMeta', 'dailyStatus',
+      'streak', 'lastStreakDate', 'dbVersion'
+    ];
+
+    if (canIdentifyLegacyOwner && localStorage.getItem(LEGACY_BACKUP_KEY) === null) {
+      const values = Object.fromEntries(
+        legacyKeys
+          .map(name => [name, localStorage.getItem(name)])
+          .filter(([, value]) => value !== null)
+      );
+      localStorage.setItem(LEGACY_BACKUP_KEY, JSON.stringify({
+        backupVersion: 1,
+        sourceNamespace: STORAGE_NAMESPACE,
+        sourceDbVersion: legacyDbVersion,
+        createdAt: new Date().toISOString(),
+        values
+      }));
+    }
+
+    const migrationKey = storageKey('legacyMigrationComplete');
+    if (localStorage.getItem(migrationKey) === '1') return false;
+
+    const hasNamespacedData = localStorage.getItem(storageKey('dbVersion')) !== null;
+    if (canIdentifyLegacyOwner && !hasNamespacedData) {
+      legacyKeys.filter(name => name !== 'dbVersion').forEach(name => {
+        const value = localStorage.getItem(name);
+        if (value !== null) localStorage.setItem(storageKey(name), value);
+      });
+      localStorage.setItem(storageKey('dbVersion'), currentDbVersion);
+    }
+
+    localStorage.setItem(migrationKey, '1');
+    return canIdentifyLegacyOwner && !hasNamespacedData;
+  },
+  getDbVersion: () => localStorage.getItem(storageKey('dbVersion')),
+  setDbVersion: (version) => localStorage.setItem(storageKey('dbVersion'), version),
+  clearVersionData: () => {
+    [
+      'learnedWords', 'mistakes', 'wordReviewMeta', 'dailyStatus',
+      'dbVersion', 'streak', 'lastStreakDate'
+    ].forEach(name => localStorage.removeItem(storageKey(name)));
+  },
+  pruneUnknownWordIds: (validIds) => {
+    const validIdSet = new Set(validIds);
+    const learnedWords = StorageService.getLearnedWords().filter(id => validIdSet.has(id));
+    const mistakes = Object.fromEntries(
+      Object.entries(StorageService.getMistakes()).filter(([id]) => validIdSet.has(Number(id)))
+    );
+    const reviewMeta = Object.fromEntries(
+      Object.entries(StorageService.getReviewMeta()).filter(([id]) => validIdSet.has(Number(id)))
+    );
+    localStorage.setItem(storageKey('learnedWords'), JSON.stringify(learnedWords));
+    localStorage.setItem(storageKey('mistakes'), JSON.stringify(mistakes));
+    localStorage.setItem(storageKey('wordReviewMeta'), JSON.stringify(reviewMeta));
+  },
+  getLearnedWords: () => readStoredJson('learnedWords', []),
   addLearnedWord: (id) => {
     const words = StorageService.getLearnedWords();
     if (!words.includes(id)) {
       words.push(id);
-      localStorage.setItem('learnedWords', JSON.stringify(words));
+      localStorage.setItem(storageKey('learnedWords'), JSON.stringify(words));
     }
   },
-  getMistakes: () => JSON.parse(localStorage.getItem('mistakes') || '{}'),
-  addMistake: (id) => {
+  getMistakes: () => readStoredJson('mistakes', {}),
+  getReviewMeta: () => readStoredJson('wordReviewMeta', {}),
+  addMistake: (id, occurredAt = Date.now()) => {
     const mistakes = StorageService.getMistakes();
     mistakes[id] = (mistakes[id] || 0) + 1;
-    localStorage.setItem('mistakes', JSON.stringify(mistakes));
+    localStorage.setItem(storageKey('mistakes'), JSON.stringify(mistakes));
+    const reviewMeta = StorageService.getReviewMeta();
+    reviewMeta[id] = { ...reviewMeta[id], lastMistakeAt: occurredAt };
+    localStorage.setItem(storageKey('wordReviewMeta'), JSON.stringify(reviewMeta));
+    return mistakes[id];
   },
-  getStreak: () => parseInt(localStorage.getItem('streak') || '0'),
+  recordReviewedWords: (ids, reviewedAt = Date.now()) => {
+    const reviewMeta = StorageService.getReviewMeta();
+    ids.forEach(id => {
+      reviewMeta[id] = { ...reviewMeta[id], lastReviewedAt: reviewedAt };
+    });
+    localStorage.setItem(storageKey('wordReviewMeta'), JSON.stringify(reviewMeta));
+  },
+  getStreak: () => parseInt(localStorage.getItem(storageKey('streak')) || '0'),
   updateStreak: (days) => {
-    localStorage.setItem('streak', days);
+    localStorage.setItem(storageKey('streak'), days);
   },
   getDailyStatus: () => {
     const today = new Date().toLocaleDateString();
-    const statusStr = localStorage.getItem('dailyStatus');
-    if (statusStr) {
-      const status = JSON.parse(statusStr);
-      if (status.date === today) {
-        return status;
-      }
+    const status = readStoredJson('dailyStatus', null);
+    if (status && status.date === today) {
+      return status;
     }
     return { date: today, learnCompleted: false, reviewCompleted: false };
   },
@@ -40118,13 +40204,13 @@ const StorageService = {
     const status = StorageService.getDailyStatus();
     if (type === 'learn') status.learnCompleted = true;
     if (type === 'review') status.reviewCompleted = true;
-    localStorage.setItem('dailyStatus', JSON.stringify(status));
+    localStorage.setItem(storageKey('dailyStatus'), JSON.stringify(status));
     
     if (status.learnCompleted && status.reviewCompleted) {
       StorageService.incrementStreak();
     }
   },
-  getLastStreakDate: () => localStorage.getItem('lastStreakDate') || '',
+  getLastStreakDate: () => localStorage.getItem(storageKey('lastStreakDate')) || '',
   incrementStreak: () => {
     const today = new Date().toLocaleDateString();
     const lastDate = StorageService.getLastStreakDate();
@@ -40146,7 +40232,7 @@ const StorageService = {
         }
       }
       StorageService.updateStreak(currentStreak);
-      localStorage.setItem('lastStreakDate', today);
+      localStorage.setItem(storageKey('lastStreakDate'), today);
     }
   }
 };

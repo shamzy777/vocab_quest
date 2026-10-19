@@ -1,12 +1,68 @@
-/* 遊戲相關的特殊動畫與樣式將放在這裡 (Phase 2 & Phase 3) */
+/* V2 motion language: movement only explains a state change. */
 
-.shake {
-    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+.content-enter {
+    animation: content-shift 190ms var(--ease-out);
 }
 
-@keyframes shake {
-    10%, 90% { transform: translate3d(-1px, 0, 0); }
-    20%, 80% { transform: translate3d(2px, 0, 0); }
-    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
-    40%, 60% { transform: translate3d(4px, 0, 0); }
+.feedback-correct {
+    animation: correct-confirm 240ms var(--ease-spring);
+}
+
+.feedback-wrong,
+.shake {
+    animation: wrong-nudge 210ms ease-out;
+}
+
+.quest-step.just-completed .quest-node {
+    animation: quest-complete 300ms var(--ease-spring);
+}
+
+.practice-stage-dots li.is-complete::before {
+    animation: quest-complete 300ms var(--ease-spring);
+}
+
+.completion-mark {
+    animation: completion-confirm 360ms var(--ease-spring);
+}
+
+@keyframes content-shift {
+    from { transform: translateY(7px); }
+    to { transform: translateY(0); }
+}
+
+@keyframes correct-confirm {
+    0% { transform: scale(.985); }
+    58% { transform: scale(1.018); }
+    100% { transform: scale(1); }
+}
+
+@keyframes wrong-nudge {
+    0%, 100% { transform: translateX(0); }
+    28% { transform: translateX(-4px); }
+    58% { transform: translateX(4px); }
+    80% { transform: translateX(-2px); }
+}
+
+@keyframes quest-complete {
+    0% { transform: scale(.88); }
+    60% { transform: scale(1.13); }
+    100% { transform: scale(1); }
+}
+
+@keyframes completion-confirm {
+    0% { transform: scale(.76); }
+    65% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .content-enter,
+    .feedback-correct,
+    .feedback-wrong,
+    .shake,
+    .quest-step.just-completed .quest-node,
+    .practice-stage-dots li.is-complete::before,
+    .completion-mark {
+        animation: none !important;
+    }
 }

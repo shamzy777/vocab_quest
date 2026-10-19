@@ -5,165 +5,130 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vocab Quest | 遊戲化單字學習</title>
     <meta name="description" content="國中會考單字闖關學習平台">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
-    <header>
-        <div class="logo">Vocab Quest ⚔️</div>
-        <div class="stats">
-            <span class="streak" title="連續登入天數">🔥 <span id="streak-count">0</span> 天</span>
-            <span class="learned" title="已學單字量">📚 <span id="learned-count">0</span> 字</span>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand" aria-label="Vocab Quest 首頁">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false"><path d="M7 4h10v5c0 4-2.2 7.1-5 8.4C9.2 16.1 7 13 7 9V4Z"/><path d="M9.5 20h5M12 17.5V20M9.5 7.5h5"/></svg>
+                </span>
+                <span class="brand-name">Vocab Quest</span>
+            </div>
+            <div class="header-stats" aria-label="學習統計">
+                <div class="header-stat" title="連續登入天數">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1.2 3.2 4 4.5 4 8a4 4 0 0 1-8 0c0-1.8.8-3.3 2-4.8.1 2.1 1 3.1 2 3.8.9-2.4.6-4.6 0-7Z"/></svg>
+                    <span class="stat-label">連續</span><strong id="streak-count">0</strong><span>天</span>
+                </div>
+                <div class="header-stat" title="已學單字量">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h8a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3V4.5Z"/><path d="M8 7.5h5M8 11h5M8 14.5h3M16 8h3v10a2 2 0 0 1-2 2h-1"/></svg>
+                    <span class="stat-label">已學</span><strong id="learned-count">0</strong><span>字</span>
+                </div>
+            </div>
         </div>
     </header>
 
     <main id="app">
-        <!-- 首頁 (主選單) -->
-        <section id="home-view" class="view active">
-            <h1 class="welcome-title">準備好今天的挑戰了嗎？</h1>
-            
-            <div class="progress-card">
-                <h3>🏆 我的學習進度</h3>
-                <div class="progress-info">
-                    <span>已學習：<span id="learned-count-display">0</span> / 1945</span>
-                    <span>🔥 連續打卡：<span id="streak-count-display">0</span> 天</span>
+        <section id="home-view" class="view active" aria-labelledby="home-title">
+            <div class="home-intro">
+                <div>
+                    <h1 id="home-title">今天，完成一條單字任務線</h1>
+                    <p>5 個單字、4 種練習。每一步都算數，從下一個節點開始就好。</p>
                 </div>
-                <div class="progress-bar">
-                    <div id="overall-progress" class="fill"></div>
-                </div>
-                <div class="daily-task-status" style="margin-top: 1rem; font-size: 0.95rem; color: var(--text-main); font-weight: bold; background: var(--bg-color); padding: 0.8rem; border-radius: 10px;">
-                    今日任務：
-                    <span id="task-learn-status" style="margin-right: 1rem;">❌ 學習新單字</span>
-                    <span id="task-review-status">❌ 每日複習</span>
-                </div>
-            </div>
-
-            <div class="menu">
-                <button id="btn-learn" class="btn primary">學習新單字 (5)</button>
-                <button id="btn-review" class="btn secondary">每日複習 (3+2)</button>
-                <div class="menu-row">
-                    <button id="btn-wordbook" class="btn outline">我的單字本</button>
-                    <button id="btn-mistakes" class="btn outline">錯題本</button>
-                </div>
-                <button id="btn-export-report" class="btn outline" style="border-color: var(--secondary-color); color: var(--secondary-color); margin-top: 1rem;">📤 複製今日學習報告</button>
-            </div>
-        </section>
-
-        <!-- 學習視圖 (將由 learn.js 接管) -->
-        <section id="learn-view" class="view hidden">
-            <div class="card-container">
-                <h2 id="learn-word">Word</h2>
-                <p id="learn-pos" class="pos">v.</p>
-                <p id="learn-translation" class="translation">翻譯</p>
-                <div class="example-box">
-                    <p id="learn-example-en">Example sentence.</p>
-                    <p id="learn-example-tw" class="tw-text">例句翻譯。</p>
-                </div>
-            </div>
-            <div class="action-buttons">
-                <button id="btn-next-word" class="btn primary">下一個</button>
-                <button id="btn-back-home" class="btn outline">返回首頁</button>
-            </div>
-        </section>
-        </section>
-
-        <!-- 練習視圖 (選擇題) -->
-        <section id="practice-mc-view" class="view hidden">
-            <div class="practice-container">
-                <h2>選擇題練習</h2>
-                <div class="progress-bar"><div id="mc-progress" class="fill"></div></div>
-                <div class="example-box">
-                    <p id="mc-example-en" class="question-text">Example ___ sentence.</p>
-                </div>
-                <div id="mc-options" class="options-grid">
-                    <!-- 按鈕由 JS 動態生成 -->
-                </div>
-            </div>
-            <div class="action-buttons" style="margin-top: 2rem; justify-content: center;">
-                <button id="btn-mc-next" class="btn primary hidden">下一題</button>
-            </div>
-        </section>
-
-        <!-- 練習視圖 (配對題) -->
-        <section id="practice-match-view" class="view hidden">
-            <div class="practice-container">
-                <h2>配對練習</h2>
-                <p style="margin-bottom: 1rem; color: var(--text-muted);">請找出對應的英文與中文</p>
-                <div class="match-grid">
-                    <div id="match-en-col" class="match-col">
-                        <!-- English buttons -->
-                    </div>
-                    <div id="match-tw-col" class="match-col">
-                        <!-- Chinese buttons -->
+                <div class="home-total" aria-label="累積學習進度">
+                    <span>累積已學</span>
+                    <strong><span id="learned-count-display">0</span><small> / 1943 字</small></strong>
+                    <div class="progress-track" role="progressbar" aria-label="累積單字進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div id="overall-progress" class="progress-fill"></div>
                     </div>
                 </div>
             </div>
-            <div class="action-buttons" style="margin-top: 2rem; justify-content: center;">
-                <button id="btn-match-next" class="btn primary hidden">進入下一題</button>
+
+            <div class="home-grid">
+                <section class="quest-panel" aria-labelledby="quest-title">
+                    <div class="panel-heading">
+                        <div>
+                            <h2 id="quest-title">今日 Quest Trail</h2>
+                            <p id="quest-status-copy">準備開始今天的單字任務</p>
+                        </div>
+                        <span class="quest-count"><span id="quest-completed-count">0</span> / 6</span>
+                    </div>
+                    <ol class="quest-trail" aria-label="今日學習階段">
+                        <li class="quest-step is-current" data-quest-step="0" aria-current="step"><span class="quest-node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M4.2 7.2l2.9 2.1M19.8 7.2l-2.9 2.1M5 17h14M8 17v3h8v-3M8 13a4 4 0 1 1 8 0v1H8v-1Z"/></svg></span><span>準備</span></li>
+                        <li class="quest-step" data-quest-step="1"><span class="quest-node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4"/></svg></span><span>單字卡</span></li>
+                        <li class="quest-step" data-quest-step="2"><span class="quest-node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM8 9l1.4 1.4L12 8M14 9h2M8 15h2M14 15h2"/></svg></span><span>選擇題</span></li>
+                        <li class="quest-step" data-quest-step="3"><span class="quest-node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8M8 17h8M8 7l-3 5 3 5M16 7l3 5-3 5"/></svg></span><span>配對</span></li>
+                        <li class="quest-step" data-quest-step="4"><span class="quest-node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM7 10h2M11 10h2M15 10h2M7 14h7"/></svg></span><span>填空</span></li>
+                        <li class="quest-step" data-quest-step="5"><span class="quest-node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><span>完成</span></li>
+                    </ol>
+                    <button id="btn-learn" class="btn primary quest-action">開始 5 個新單字</button>
+                </section>
+
+                <aside class="today-panel" aria-labelledby="today-title">
+                    <div class="panel-heading compact">
+                        <div><h2 id="today-title">今天的進度</h2><p>兩項任務都完成，就能延續 streak。</p></div>
+                        <div class="streak-figure"><strong id="streak-count-display">0</strong><span>天</span></div>
+                    </div>
+                    <ul class="task-list">
+                        <li id="task-learn-status" data-state="pending"><span class="task-state" aria-hidden="true"></span><span><strong>新單字任務</strong><small>完整走完 Quest Trail</small></span><span class="task-copy">待完成</span></li>
+                        <li id="task-review-status" data-state="pending"><span class="task-state" aria-hidden="true"></span><span><strong>每日複習</strong><small>複習 5 個已學單字</small></span><span class="task-copy">待完成</span></li>
+                    </ul>
+                    <button id="btn-review" class="btn secondary">開始每日複習</button>
+                </aside>
             </div>
+
+            <nav class="library-actions" aria-label="學習工具">
+                <button id="btn-wordbook" class="utility-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h8a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3V4.5Z"/><path d="M16 8h3v10a2 2 0 0 1-2 2h-1"/></svg><span><strong>我的單字本</strong><small>查看已學單字</small></span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                <button id="btn-mistakes" class="utility-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3.5 19h17L12 4Z"/><path d="M12 9v4M12 16h.01"/></svg><span><strong>錯題本</strong><small>回到需要加強的字</small></span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                <button id="btn-export-report" class="utility-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/></svg><span><strong>學習報告</strong><small>複製今日摘要</small></span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            </nav>
         </section>
 
-        <!-- 練習視圖 (填空題) -->
-        <section id="practice-fill-view" class="view hidden">
-            <div class="practice-container">
-                <h2>填空練習</h2>
-                <div class="progress-bar"><div id="fill-progress" class="fill"></div></div>
-                <div class="example-box">
-                    <p id="fill-example-en" class="question-text">Example ___ sentence.</p>
-                </div>
-                <div class="input-group">
-                    <input type="text" id="fill-input" placeholder="輸入單字..." autocomplete="off">
-                    <button id="btn-fill-submit" class="btn primary" style="width: auto;">提交</button>
-                </div>
-                <p id="fill-feedback" class="feedback-text"></p>
-            </div>
-            <div class="action-buttons" style="margin-top: 2rem; justify-content: center;">
-                <button id="btn-fill-next" class="btn primary hidden">下一題</button>
-            </div>
+        <div id="practice-shell" class="practice-shell hidden" aria-label="練習進度">
+            <div class="practice-meta"><span id="practice-stage-label">單字卡</span><strong id="practice-question-count">1 / 5</strong></div>
+            <button id="btn-exit-practice" class="exit-practice" type="button" aria-label="離開練習並返回首頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg><span>離開練習</span></button>
+            <div class="practice-progress" role="progressbar" aria-label="整體練習進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="practice-progress-fill"></div></div>
+            <ol class="practice-stage-dots" aria-label="練習階段"><li data-practice-step="1">單字卡</li><li data-practice-step="2">選擇題</li><li data-practice-step="3">配對</li><li data-practice-step="4">填空</li></ol>
+        </div>
+
+        <section id="learn-view" class="view practice-view hidden" aria-labelledby="learn-word">
+            <div id="learn-card" class="card-container learning-card"><p class="card-prompt">先看懂單字，再進入測驗</p><h1 id="learn-word">Word</h1><p id="learn-pos" class="pos">v.</p><p id="learn-translation" class="translation">翻譯</p><div class="example-box"><p id="learn-example-en">Example sentence.</p><p id="learn-example-tw" class="tw-text">例句翻譯。</p></div></div>
+            <div class="action-buttons"><button id="btn-next-word" class="btn primary">下一張單字卡</button></div>
         </section>
 
-        <!-- 完成視圖 -->
-        <section id="complete-view" class="view hidden">
-            <div class="card-container text-center">
-                <h2>🎉 完成今日任務！</h2>
-                <p>你已經學會了 5 個新單字！</p>
-                <div id="learned-summary" class="word-list"></div>
-            </div>
-            <div class="action-buttons">
-                <button id="btn-complete-home" class="btn primary">回首頁</button>
-            </div>
+        <section id="practice-mc-view" class="view practice-view hidden" aria-labelledby="mc-title">
+            <div id="mc-card" class="practice-container"><div class="question-heading"><h1 id="mc-title">選出句中缺少的單字</h1><p>讀完整句子後再作答。</p></div><div class="example-box question-box"><p id="mc-example-en" class="question-text">Example ___ sentence.</p></div><div id="mc-options" class="options-grid" aria-label="答案選項"></div><p id="mc-feedback" class="feedback-text" aria-live="polite"></p></div>
+            <div class="action-buttons single-action"><button id="btn-mc-next" class="btn primary hidden">下一題</button></div>
         </section>
 
-        <!-- 單字本視圖 -->
-        <section id="wordbook-view" class="view hidden">
-            <div class="card-container">
-                <h2>📖 我的單字本</h2>
-                <p>已學習的單字清單</p>
-                <div id="wordbook-list" class="book-list"></div>
-            </div>
-            <div class="action-buttons" style="margin-top: 2rem; justify-content: center;">
-                <button class="btn outline btn-back-home-general">返回首頁</button>
-            </div>
+        <section id="practice-match-view" class="view practice-view hidden" aria-labelledby="match-title">
+            <div id="match-card" class="practice-container"><div class="question-heading"><h1 id="match-title">把英文和中文配成一組</h1><p>每完成一組，進度就會向前。</p></div><div class="match-grid"><div id="match-en-col" class="match-col" aria-label="英文單字"></div><div id="match-tw-col" class="match-col" aria-label="中文解釋"></div></div><p id="match-feedback" class="feedback-text" aria-live="polite">尚未完成任何配對。</p></div>
+            <div class="action-buttons single-action"><button id="btn-match-next" class="btn primary hidden">進入填空題</button></div>
         </section>
 
-        <!-- 錯題本視圖 -->
-        <section id="mistakes-view" class="view hidden">
-            <div class="card-container">
-                <h2>⚠️ 錯題本</h2>
-                <p>需要加強的單字</p>
-                <div id="mistakes-list" class="book-list"></div>
-            </div>
-            <div class="action-buttons" style="margin-top: 2rem; justify-content: center;">
-                <button class="btn outline btn-back-home-general">返回首頁</button>
-            </div>
+        <section id="practice-fill-view" class="view practice-view hidden" aria-labelledby="fill-title">
+            <div id="fill-card" class="practice-container"><div class="question-heading"><h1 id="fill-title">輸入句中缺少的單字</h1><p>拼出完整單字後提交答案。</p></div><div class="example-box question-box"><p id="fill-example-en" class="question-text">Example ___ sentence.</p></div><label class="input-label" for="fill-input">你的答案</label><div class="input-group"><input type="text" id="fill-input" placeholder="輸入英文單字" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="btn-fill-submit" class="btn primary">提交</button></div><p id="fill-feedback" class="feedback-text" aria-live="polite"></p></div>
+            <div class="action-buttons single-action"><button id="btn-fill-next" class="btn primary hidden">下一題</button></div>
         </section>
 
+        <section id="complete-view" class="view hidden" aria-labelledby="complete-title">
+            <div class="card-container completion-card"><span class="completion-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><h1 id="complete-title">完成今日任務</h1><p>你已經學會了 5 個新單字！</p><div id="learned-summary" class="word-list"></div></div>
+            <div class="action-buttons single-action"><button id="btn-complete-home" class="btn primary">回到今日任務</button></div>
+        </section>
+
+        <section id="wordbook-view" class="view collection-view hidden" aria-labelledby="wordbook-title"><div class="collection-heading"><div><h1 id="wordbook-title">我的單字本</h1><p>所有已學習的單字，最新的排在前面。</p></div><button class="btn text-btn btn-back-home-general">返回首頁</button></div><div id="wordbook-list" class="book-list"></div></section>
+        <section id="mistakes-view" class="view collection-view hidden" aria-labelledby="mistakes-title"><div class="collection-heading"><div><h1 id="mistakes-title">錯題本</h1><p>先看最常出錯的單字，找出需要加強的地方。</p></div><button class="btn text-btn btn-back-home-general">返回首頁</button></div><div id="mistakes-list" class="book-list"></div></section>
     </main>
 
+    <div id="global-live-region" class="sr-only" aria-live="polite"></div>
     <script src="js/data.js"></script>
     <script src="js/main.js"></script>
     <script src="js/learn.js"></script>
-    <!-- 未來會加入 review.js -->
 </body>
 </html>

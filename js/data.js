@@ -380,7 +380,7 @@ const wordList = [
     "id": 48,
     "英文單字 (Vocabulary)": "also",
     "詞性 (Part of Speech)": "adv.",
-    "中文解釋 (Chinese Meaning)": "",
+    "中文解釋 (Chinese Meaning)": "也；而且",
     "example_en": "He is also my friend.",
     "example_tw": "他也是我的朋友。"
   },
@@ -2857,14 +2857,6 @@ const wordList = [
     "example_tw": "她畫了一幅色彩繽紛的圖。"
   },
   {
-    "id": 358,
-    "英文單字 (Vocabulary)": "courage",
-    "詞性 (Part of Speech)": "n.",
-    "中文解釋 (Chinese Meaning)": "勇ourage",
-    "example_en": "You need courage to do this.",
-    "example_tw": "你需要勇氣來做這件事。"
-  },
-  {
     "id": 359,
     "英文單字 (Vocabulary)": "courage",
     "詞性 (Part of Speech)": "n.",
@@ -3051,7 +3043,7 @@ const wordList = [
   {
     "id": 382,
     "英文單字 (Vocabulary)": "decorate",
-    "詞性 (Part of Speech)": "",
+    "詞性 (Part of Speech)": "v.",
     "中文解釋 (Chinese Meaning)": "裝飾",
     "example_en": "We decorated the Christmas tree.",
     "example_tw": "我們裝飾了聖誕樹。"
@@ -3179,7 +3171,7 @@ const wordList = [
   {
     "id": 398,
     "英文單字 (Vocabulary)": "crowd",
-    "詞性 (Part of Speech)": "",
+    "詞性 (Part of Speech)": "n.",
     "中文解釋 (Chinese Meaning)": "人群",
     "example_en": "There is a big crowd.",
     "example_tw": "這裡有一大群人。"
@@ -3508,7 +3500,7 @@ const wordList = [
     "id": 439,
     "英文單字 (Vocabulary)": "donkey",
     "詞性 (Part of Speech)": "n.",
-    "中文解釋 (Chinese Meaning)": "",
+    "中文解釋 (Chinese Meaning)": "驢子",
     "example_en": "He rode a donkey.",
     "example_tw": "他騎著一頭驢子。"
   },
@@ -3970,11 +3962,11 @@ const wordList = [
   },
   {
     "id": 497,
-    "英文單字 (Vocabulary)": "drugn.",
-    "詞性 (Part of Speech)": "",
-    "中文解釋 (Chinese Meaning)": "藥;毒品",
-    "example_en": "They sell medicine at the pharmacy.",
-    "example_tw": "他們在藥局賣藥。"
+    "英文單字 (Vocabulary)": "drug",
+    "詞性 (Part of Speech)": "n.",
+    "中文解釋 (Chinese Meaning)": "藥；毒品",
+    "example_en": "The doctor gave him a new drug.",
+    "example_tw": "醫生給他一種新藥。"
   },
   {
     "id": 498,
@@ -4012,7 +4004,7 @@ const wordList = [
     "id": 502,
     "英文單字 (Vocabulary)": "eleven",
     "詞性 (Part of Speech)": "n.",
-    "中文解釋 (Chinese Meaning)": "+-",
+    "中文解釋 (Chinese Meaning)": "十一",
     "example_en": "I am eleven years old.",
     "example_tw": "我十一歲。"
   },
@@ -5066,8 +5058,8 @@ const wordList = [
   },
   {
     "id": 634,
-    "英文單字 (Vocabulary)": "flun.",
-    "詞性 (Part of Speech)": "",
+    "英文單字 (Vocabulary)": "flu",
+    "詞性 (Part of Speech)": "n.",
     "中文解釋 (Chinese Meaning)": "流行性感冒",
     "example_en": "She caught the flu.",
     "example_tw": "她得了流感。"
@@ -5107,7 +5099,7 @@ const wordList = [
   {
     "id": 639,
     "英文單字 (Vocabulary)": "foggy",
-    "詞性 (Part of Speech)": "",
+    "詞性 (Part of Speech)": "adj.",
     "中文解釋 (Chinese Meaning)": "濃霧的",
     "example_en": "It is a foggy morning.",
     "example_tw": "這是一個有霧的早晨。"
@@ -5458,9 +5450,9 @@ const wordList = [
   },
   {
     "id": 683,
-    "英文單字 (Vocabulary)": "gesturen.",
-    "詞性 (Part of Speech)": "",
-    "中文解釋 (Chinese Meaning)": "姿勢,手勢",
+    "英文單字 (Vocabulary)": "gesture",
+    "詞性 (Part of Speech)": "n.",
+    "中文解釋 (Chinese Meaning)": "姿勢；手勢",
     "example_en": "He made a friendly gesture.",
     "example_tw": "他做了一個友善的手勢。"
   },
@@ -5807,14 +5799,6 @@ const wordList = [
     "中文解釋 (Chinese Meaning)": "高度",
     "example_en": "What is your height?",
     "example_tw": "你的身高是多少？"
-  },
-  {
-    "id": 727,
-    "英文單字 (Vocabulary)": "n.",
-    "詞性 (Part of Speech)": "",
-    "中文解釋 (Chinese Meaning)": "",
-    "example_en": "This is the letter N.",
-    "example_tw": "這是字母N。"
   },
   {
     "id": 728,
@@ -7306,8 +7290,8 @@ const wordList = [
   },
   {
     "id": 914,
-    "英文單字 (Vocabulary)": "lien.",
-    "詞性 (Part of Speech)": "",
+    "英文單字 (Vocabulary)": "lie",
+    "詞性 (Part of Speech)": "n.",
     "中文解釋 (Chinese Meaning)": "謊言",
     "example_en": "Tell the truth, don't tell a lie.",
     "example_tw": "說實話，不要說謊。"
@@ -7547,7 +7531,7 @@ const wordList = [
   {
     "id": 944,
     "英文單字 (Vocabulary)": "link",
-    "詞性 (Part of Speech)": "17.",
+    "詞性 (Part of Speech)": "n.",
     "中文解釋 (Chinese Meaning)": "關聯",
     "example_en": "Click this link to see the picture.",
     "example_tw": "點擊這個連結看圖片。"
@@ -8077,8 +8061,8 @@ const wordList = [
     "英文單字 (Vocabulary)": "mate",
     "詞性 (Part of Speech)": "n.",
     "中文解釋 (Chinese Meaning)": "配偶",
-    "example_en": "He is my classmate.",
-    "example_tw": "他是我的同班同學。"
+    "example_en": "The bird stayed close to its mate.",
+    "example_tw": "那隻鳥待在牠的伴侶身邊。"
   },
   {
     "id": 1011,
@@ -8107,7 +8091,7 @@ const wordList = [
   {
     "id": 1014,
     "英文單字 (Vocabulary)": "may",
-    "詞性 (Part of Speech)": "aux,.",
+    "詞性 (Part of Speech)": "aux.",
     "中文解釋 (Chinese Meaning)": "可能",
     "example_en": "May I come in?",
     "example_tw": "我可以進來嗎？"
@@ -8378,8 +8362,8 @@ const wordList = [
   },
   {
     "id": 1048,
-    "英文單字 (Vocabulary)": "mistaken.",
-    "詞性 (Part of Speech)": "",
+    "英文單字 (Vocabulary)": "mistake",
+    "詞性 (Part of Speech)": "n.",
     "中文解釋 (Chinese Meaning)": "錯誤",
     "example_en": "I made a mistake.",
     "example_tw": "我犯了一個錯誤。"
@@ -10002,8 +9986,8 @@ const wordList = [
   },
   {
     "id": 1251,
-    "英文單字 (Vocabulary)": "pign.",
-    "詞性 (Part of Speech)": "",
+    "英文單字 (Vocabulary)": "pig",
+    "詞性 (Part of Speech)": "n.",
     "中文解釋 (Chinese Meaning)": "豬",
     "example_en": "The pig is sleeping in the mud.",
     "example_tw": "豬在泥巴裡睡覺。"
@@ -10444,7 +10428,7 @@ const wordList = [
     "id": 1306,
     "英文單字 (Vocabulary)": "quantity",
     "詞性 (Part of Speech)": "n.",
-    "中文解釋 (Chinese Meaning)": "",
+    "中文解釋 (Chinese Meaning)": "數量",
     "example_en": "We need a large quantity of food.",
     "example_tw": "我們需要大量的食物。"
   },
@@ -11562,8 +11546,8 @@ const wordList = [
   },
   {
     "id": 1446,
-    "英文單字 (Vocabulary)": "sean.",
-    "詞性 (Part of Speech)": "",
+    "英文單字 (Vocabulary)": "sea",
+    "詞性 (Part of Speech)": "n.",
     "中文解釋 (Chinese Meaning)": "海",
     "example_en": "We swam in the sea.",
     "example_tw": "我們在海裡游泳。"
@@ -11963,7 +11947,7 @@ const wordList = [
   {
     "id": 1496,
     "英文單字 (Vocabulary)": "should",
-    "詞性 (Part of Speech)": "aux,.",
+    "詞性 (Part of Speech)": "aux.",
     "中文解釋 (Chinese Meaning)": "應該",
     "example_en": "You should go to bed early.",
     "example_tw": "你應該早點睡覺。"
@@ -12021,8 +12005,8 @@ const wordList = [
     "英文單字 (Vocabulary)": "self",
     "詞性 (Part of Speech)": "n.",
     "中文解釋 (Chinese Meaning)": "自我",
-    "example_en": "Believe in yourself.",
-    "example_tw": "相信你自己。"
+    "example_en": "He showed his true self.",
+    "example_tw": "他展現了真實的自我。"
   },
   {
     "id": 1504,
@@ -12132,7 +12116,7 @@ const wordList = [
     "id": 1517,
     "英文單字 (Vocabulary)": "seven",
     "詞性 (Part of Speech)": "n.",
-    "中文解釋 (Chinese Meaning)": "t",
+    "中文解釋 (Chinese Meaning)": "七",
     "example_en": "I have seven apples.",
     "example_tw": "我有七顆蘋果。"
   },
@@ -12516,7 +12500,7 @@ const wordList = [
     "id": 1565,
     "英文單字 (Vocabulary)": "snow",
     "詞性 (Part of Speech)": "n.",
-    "中文解釋 (Chinese Meaning)": "",
+    "中文解釋 (Chinese Meaning)": "雪",
     "example_en": "The ground is covered with snow.",
     "example_tw": "地上覆蓋著雪。"
   },
@@ -12540,7 +12524,7 @@ const wordList = [
     "id": 1568,
     "英文單字 (Vocabulary)": "seventy",
     "詞性 (Part of Speech)": "n.",
-    "中文解釋 (Chinese Meaning)": "tt",
+    "中文解釋 (Chinese Meaning)": "七十",
     "example_en": "My grandfather is seventy years old.",
     "example_tw": "我的爺爺七十歲了。"
   },
@@ -13220,7 +13204,7 @@ const wordList = [
     "id": 1653,
     "英文單字 (Vocabulary)": "ten",
     "詞性 (Part of Speech)": "n.",
-    "中文解釋 (Chinese Meaning)": "+",
+    "中文解釋 (Chinese Meaning)": "十",
     "example_en": "I have ten fingers.",
     "example_tw": "我有十根手指頭。"
   },
@@ -14068,7 +14052,7 @@ const wordList = [
     "id": 1759,
     "英文單字 (Vocabulary)": "thousand",
     "詞性 (Part of Speech)": "n.",
-    "中文解釋 (Chinese Meaning)": "",
+    "中文解釋 (Chinese Meaning)": "千",
     "example_en": "The car cost one thousand dollars.",
     "example_tw": "這輛車要價一千元。"
   },
@@ -14076,7 +14060,7 @@ const wordList = [
     "id": 1760,
     "英文單字 (Vocabulary)": "three",
     "詞性 (Part of Speech)": "n.",
-    "中文解釋 (Chinese Meaning)": "",
+    "中文解釋 (Chinese Meaning)": "三",
     "example_en": "I have three apples.",
     "example_tw": "我有三顆蘋果。"
   },
@@ -14371,8 +14355,8 @@ const wordList = [
   {
     "id": 1797,
     "英文單字 (Vocabulary)": "train",
-    "詞性 (Part of Speech)": "71.",
-    "中文解釋 (Chinese Meaning)": "訓練",
+    "詞性 (Part of Speech)": "n.",
+    "中文解釋 (Chinese Meaning)": "火車",
     "example_en": "I take the train to Taipei.",
     "example_tw": "我搭火車去台北。"
   },
@@ -14571,7 +14555,7 @@ const wordList = [
   {
     "id": 1822,
     "英文單字 (Vocabulary)": "trust",
-    "詞性 (Part of Speech)": "",
+    "詞性 (Part of Speech)": "v.",
     "中文解釋 (Chinese Meaning)": "相信",
     "example_en": "You can trust me.",
     "example_tw": "你可以信任我。"
@@ -14660,7 +14644,7 @@ const wordList = [
     "id": 1833,
     "英文單字 (Vocabulary)": "twenty",
     "詞性 (Part of Speech)": "n.",
-    "中文解釋 (Chinese Meaning)": "",
+    "中文解釋 (Chinese Meaning)": "二十",
     "example_en": "He is twenty years old.",
     "example_tw": "他二十歲。"
   },
@@ -14676,7 +14660,7 @@ const wordList = [
     "id": 1835,
     "英文單字 (Vocabulary)": "two",
     "詞性 (Part of Speech)": "n.",
-    "中文解釋 (Chinese Meaning)": "",
+    "中文解釋 (Chinese Meaning)": "二",
     "example_en": "I have two dogs.",
     "example_tw": "我有兩隻狗。"
   },
@@ -15564,33 +15548,119 @@ const wordList = [
 
 
 // LocalStorage Service - 負責處理進度儲存
+const STORAGE_NAMESPACE = 'vq:junior';
+const LEGACY_BACKUP_KEY = 'vq:legacyBackup';
+const storageKey = (name) => `${STORAGE_NAMESPACE}:${name}`;
+const readStoredJson = (name, fallback) => {
+  try {
+    const value = localStorage.getItem(storageKey(name));
+    return value === null ? fallback : JSON.parse(value);
+  } catch (error) {
+    console.warn(`無法讀取 ${storageKey(name)}，改用預設值。`, error);
+    return fallback;
+  }
+};
+
 const StorageService = {
-  getLearnedWords: () => JSON.parse(localStorage.getItem('learnedWords') || '[]'),
+  namespace: STORAGE_NAMESPACE,
+  key: storageKey,
+  migrateLegacyData: (compatibleLegacyVersions, currentDbVersion) => {
+    const legacyDbVersion = localStorage.getItem('dbVersion');
+    const compatibleVersions = Array.isArray(compatibleLegacyVersions)
+      ? compatibleLegacyVersions
+      : [compatibleLegacyVersions];
+    const canIdentifyLegacyOwner = compatibleVersions.includes(legacyDbVersion);
+    const legacyKeys = [
+      'learnedWords', 'mistakes', 'wordReviewMeta', 'dailyStatus',
+      'streak', 'lastStreakDate', 'dbVersion'
+    ];
+
+    if (canIdentifyLegacyOwner && localStorage.getItem(LEGACY_BACKUP_KEY) === null) {
+      const values = Object.fromEntries(
+        legacyKeys
+          .map(name => [name, localStorage.getItem(name)])
+          .filter(([, value]) => value !== null)
+      );
+      localStorage.setItem(LEGACY_BACKUP_KEY, JSON.stringify({
+        backupVersion: 1,
+        sourceNamespace: STORAGE_NAMESPACE,
+        sourceDbVersion: legacyDbVersion,
+        createdAt: new Date().toISOString(),
+        values
+      }));
+    }
+
+    const migrationKey = storageKey('legacyMigrationComplete');
+    if (localStorage.getItem(migrationKey) === '1') return false;
+
+    const hasNamespacedData = localStorage.getItem(storageKey('dbVersion')) !== null;
+    if (canIdentifyLegacyOwner && !hasNamespacedData) {
+      legacyKeys.filter(name => name !== 'dbVersion').forEach(name => {
+        const value = localStorage.getItem(name);
+        if (value !== null) localStorage.setItem(storageKey(name), value);
+      });
+      localStorage.setItem(storageKey('dbVersion'), currentDbVersion);
+    }
+
+    localStorage.setItem(migrationKey, '1');
+    return canIdentifyLegacyOwner && !hasNamespacedData;
+  },
+  getDbVersion: () => localStorage.getItem(storageKey('dbVersion')),
+  setDbVersion: (version) => localStorage.setItem(storageKey('dbVersion'), version),
+  clearVersionData: () => {
+    [
+      'learnedWords', 'mistakes', 'wordReviewMeta', 'dailyStatus',
+      'dbVersion', 'streak', 'lastStreakDate'
+    ].forEach(name => localStorage.removeItem(storageKey(name)));
+  },
+  pruneUnknownWordIds: (validIds) => {
+    const validIdSet = new Set(validIds);
+    const learnedWords = StorageService.getLearnedWords().filter(id => validIdSet.has(id));
+    const mistakes = Object.fromEntries(
+      Object.entries(StorageService.getMistakes()).filter(([id]) => validIdSet.has(Number(id)))
+    );
+    const reviewMeta = Object.fromEntries(
+      Object.entries(StorageService.getReviewMeta()).filter(([id]) => validIdSet.has(Number(id)))
+    );
+    localStorage.setItem(storageKey('learnedWords'), JSON.stringify(learnedWords));
+    localStorage.setItem(storageKey('mistakes'), JSON.stringify(mistakes));
+    localStorage.setItem(storageKey('wordReviewMeta'), JSON.stringify(reviewMeta));
+  },
+  getLearnedWords: () => readStoredJson('learnedWords', []),
   addLearnedWord: (id) => {
     const words = StorageService.getLearnedWords();
     if (!words.includes(id)) {
       words.push(id);
-      localStorage.setItem('learnedWords', JSON.stringify(words));
+      localStorage.setItem(storageKey('learnedWords'), JSON.stringify(words));
     }
   },
-  getMistakes: () => JSON.parse(localStorage.getItem('mistakes') || '{}'),
-  addMistake: (id) => {
+  getMistakes: () => readStoredJson('mistakes', {}),
+  getReviewMeta: () => readStoredJson('wordReviewMeta', {}),
+  addMistake: (id, occurredAt = Date.now()) => {
     const mistakes = StorageService.getMistakes();
     mistakes[id] = (mistakes[id] || 0) + 1;
-    localStorage.setItem('mistakes', JSON.stringify(mistakes));
+    localStorage.setItem(storageKey('mistakes'), JSON.stringify(mistakes));
+    const reviewMeta = StorageService.getReviewMeta();
+    reviewMeta[id] = { ...reviewMeta[id], lastMistakeAt: occurredAt };
+    localStorage.setItem(storageKey('wordReviewMeta'), JSON.stringify(reviewMeta));
+    return mistakes[id];
   },
-  getStreak: () => parseInt(localStorage.getItem('streak') || '0'),
+  recordReviewedWords: (ids, reviewedAt = Date.now()) => {
+    const reviewMeta = StorageService.getReviewMeta();
+    ids.forEach(id => {
+      reviewMeta[id] = { ...reviewMeta[id], lastReviewedAt: reviewedAt };
+    });
+    localStorage.setItem(storageKey('wordReviewMeta'), JSON.stringify(reviewMeta));
+  },
+  getStreak: () => parseInt(localStorage.getItem(storageKey('streak')) || '0'),
   updateStreak: (days) => {
-    localStorage.setItem('streak', days);
+    localStorage.setItem(storageKey('streak'), days);
   },
   getDailyStatus: () => {
     const today = new Date().toLocaleDateString();
-    const statusStr = localStorage.getItem('dailyStatus');
-    if (statusStr) {
-      const status = JSON.parse(statusStr);
-      if (status.date === today) {
-        return status;
-      }
+    const status = readStoredJson('dailyStatus', null);
+    if (status && status.date === today) {
+      return status;
     }
     return { date: today, learnCompleted: false, reviewCompleted: false };
   },
@@ -15598,13 +15668,13 @@ const StorageService = {
     const status = StorageService.getDailyStatus();
     if (type === 'learn') status.learnCompleted = true;
     if (type === 'review') status.reviewCompleted = true;
-    localStorage.setItem('dailyStatus', JSON.stringify(status));
+    localStorage.setItem(storageKey('dailyStatus'), JSON.stringify(status));
     
     if (status.learnCompleted && status.reviewCompleted) {
       StorageService.incrementStreak();
     }
   },
-  getLastStreakDate: () => localStorage.getItem('lastStreakDate') || '',
+  getLastStreakDate: () => localStorage.getItem(storageKey('lastStreakDate')) || '',
   incrementStreak: () => {
     const today = new Date().toLocaleDateString();
     const lastDate = StorageService.getLastStreakDate();
@@ -15626,7 +15696,7 @@ const StorageService = {
         }
       }
       StorageService.updateStreak(currentStreak);
-      localStorage.setItem('lastStreakDate', today);
+      localStorage.setItem(storageKey('lastStreakDate'), today);
     }
   }
 };
