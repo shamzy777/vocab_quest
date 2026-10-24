@@ -38,6 +38,8 @@ function testNamespaceIsolation() {
 
   evaluate(junior, 'StorageService.addLearnedWord(101); StorageService.addMistake(101, 1001);');
   evaluate(senior, 'StorageService.addLearnedWord(202); StorageService.addMistake(202, 2002);');
+  evaluate(junior, 'StorageService.recordTodayLearnedWords([101]);');
+  evaluate(senior, 'StorageService.recordTodayLearnedWords([202]);');
   evaluate(junior, "StorageService.recordDailyTask('learn'); StorageService.setDbVersion('1943');");
   evaluate(senior, "StorageService.recordDailyTask('review'); StorageService.setDbVersion('4008');");
 
@@ -49,6 +51,8 @@ function testNamespaceIsolation() {
   assert.equal(backing.get('vq:7000:wordReviewMeta'), '{"202":{"lastMistakeAt":2002}}');
   assert.equal(backing.get('vq:junior:dbVersion'), '1943');
   assert.equal(backing.get('vq:7000:dbVersion'), '4008');
+  assert.deepEqual(JSON.parse(backing.get('vq:junior:todayLearnedWords')).ids, [101]);
+  assert.deepEqual(JSON.parse(backing.get('vq:7000:todayLearnedWords')).ids, [202]);
   assert.notEqual(backing.get('vq:junior:dailyStatus'), backing.get('vq:7000:dailyStatus'));
 }
 
@@ -92,7 +96,8 @@ function testCloze(versionRoot) {
   assert.equal(cases[3].answer, 'clapped');
   assert.equal(cases[4].answer, 'digging');
   assert.equal(cases[5].source, 'fallback');
-  assert.match(cases[5].sentence, /English word/);
+  assert.match(cases[5].sentence, /Complete the sentence with the missing word/);
+  assert.equal(cases[5].sentence.includes('去'), false);
   assert.equal(cases[6].sentence, 'I study ___.');
 }
 

@@ -15610,7 +15610,7 @@ const StorageService = {
   clearVersionData: () => {
     [
       'learnedWords', 'mistakes', 'wordReviewMeta', 'dailyStatus',
-      'dbVersion', 'streak', 'lastStreakDate'
+      'todayLearnedWords', 'dbVersion', 'streak', 'lastStreakDate'
     ].forEach(name => localStorage.removeItem(storageKey(name)));
   },
   pruneUnknownWordIds: (validIds) => {
@@ -15622,9 +15622,11 @@ const StorageService = {
     const reviewMeta = Object.fromEntries(
       Object.entries(StorageService.getReviewMeta()).filter(([id]) => validIdSet.has(Number(id)))
     );
+    const todayLearned = StorageService.getTodayLearnedWords().filter(id => validIdSet.has(id));
     localStorage.setItem(storageKey('learnedWords'), JSON.stringify(learnedWords));
     localStorage.setItem(storageKey('mistakes'), JSON.stringify(mistakes));
     localStorage.setItem(storageKey('wordReviewMeta'), JSON.stringify(reviewMeta));
+    StorageService.recordTodayLearnedWords(todayLearned);
   },
   getLearnedWords: () => readStoredJson('learnedWords', []),
   addLearnedWord: (id) => {
@@ -15633,6 +15635,20 @@ const StorageService = {
       words.push(id);
       localStorage.setItem(storageKey('learnedWords'), JSON.stringify(words));
     }
+  },
+  getTodayLearnedWords: () => {
+    const record = readStoredJson('todayLearnedWords', null);
+    const today = new Date().toLocaleDateString();
+    return record && record.date === today && Array.isArray(record.ids) ? record.ids : [];
+  },
+  recordTodayLearnedWords: (ids) => {
+    const today = new Date().toLocaleDateString();
+    const current = readStoredJson('todayLearnedWords', null);
+    const currentIds = current && current.date === today && Array.isArray(current.ids)
+      ? current.ids
+      : [];
+    const nextIds = [...new Set([...currentIds, ...ids])];
+    localStorage.setItem(storageKey('todayLearnedWords'), JSON.stringify({ date: today, ids: nextIds }));
   },
   getMistakes: () => readStoredJson('mistakes', {}),
   getReviewMeta: () => readStoredJson('wordReviewMeta', {}),

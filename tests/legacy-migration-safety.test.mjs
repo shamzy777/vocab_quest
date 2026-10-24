@@ -114,12 +114,17 @@ function assertLearningLogic(context) {
   ));
   assert.deepEqual(hints, ['none', 'basic', 'strong', 'answer']);
   assert.equal(evaluate(context, 'StorageService.getMistakes()[3]'), 8);
+  assert.equal(
+    evaluate(context, "getClozeHint({ word: 'planet', translation: '行星' }, 5).text.includes('行星')"),
+    true
+  );
 
-  const ranked = Array.from(evaluate(
+  const reviewSelection = Array.from(evaluate(
     context,
-    'rankReviewWordIds([1, 2, 3, 4, 5], StorageService.getMistakes(), StorageService.getReviewMeta())'
+    'selectDailyReviewWordIds([1, 2, 3, 4, 5], [1, 2], new Set([1, 2, 3, 4, 5]))'
   ));
-  assert.deepEqual(ranked.slice(0, 3), [3, 2, 1]);
+  assert.equal(reviewSelection.filter(id => [1, 2].includes(id)).length, 2);
+  assert.equal(reviewSelection.filter(id => [3, 4, 5].includes(id)).length, 3);
 }
 
 // A. Production V1 junior (1945) -> V2 junior (1943).
@@ -233,7 +238,7 @@ console.log(JSON.stringify({
     oneTimeBackup: 'PASS',
     unknownSourceNotMigrated: 'PASS',
     hintThresholds: 'PASS (0/2/5/8)',
-    mistakePriorityReview: 'PASS',
+    dailyReviewMix: 'PASS (2 today + 3 older)',
     runtimeConsoleErrors: 0
   }
 }, null, 2));

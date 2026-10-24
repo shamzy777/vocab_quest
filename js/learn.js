@@ -42,6 +42,28 @@ function rankReviewWordIds(learnedIds, mistakes, reviewMeta) {
     });
 }
 
+function shuffleItems(items) {
+    const shuffled = [...items];
+    for (let index = shuffled.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+    }
+    return shuffled;
+}
+
+function selectDailyReviewWordIds(learnedIds, todayLearnedIds, validIds) {
+    const validIdSet = validIds instanceof Set ? validIds : new Set(validIds);
+    const learned = [...new Set(learnedIds)].filter(id => validIdSet.has(id));
+    const todayIdSet = new Set(todayLearnedIds);
+    const today = shuffleItems(learned.filter(id => todayIdSet.has(id))).slice(0, 2);
+    const older = shuffleItems(learned.filter(id => !todayIdSet.has(id))).slice(0, 3);
+    const selected = [...today, ...older];
+    const selectedIdSet = new Set(selected);
+    const fallback = shuffleItems(learned.filter(id => !selectedIdSet.has(id)));
+
+    return shuffleItems([...selected, ...fallback.slice(0, Math.max(0, WORDS_PER_DAY - selected.length))]);
+}
+
 function escapeRegExp(value) {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -96,7 +118,6 @@ function getClozeWordForms(word) {
 
 function createClozeQuestion(word) {
     const example = (word.example_en || '').trim();
-    const meaning = word['中文解釋 (Chinese Meaning)'] || word.translation || '這個意思';
     const forms = getClozeWordForms(word);
     const alternatives = [...forms].sort((a, b) => b.length - a.length).map(escapeRegExp);
 
@@ -116,11 +137,41 @@ function createClozeQuestion(word) {
 
     const fallbackAnswer = forms[0] || (word['英文單字 (Vocabulary)'] || word.word || '');
     return {
-        sentence: `Type the English word for “${meaning}”: ___`,
+        sentence: example ? 'Complete the sentence with the missing word: ___' : 'Type the missing English word: ___',
         answer: fallbackAnswer,
         acceptedAnswers: [...new Set([...forms, fallbackAnswer].filter(Boolean).map(form => form.toLowerCase()))],
         source: 'fallback'
     };
+}
+
+function maskClozeTranslation(word) {
+    const exampleTw = (word.example_tw || '').trim();
+    const meaning = (word['中文解釋 (Chinese Meaning)'] || word.translation || '').trim();
+    if (!exampleTw || !meaning) return exampleTw || '暫無中文例句。';
+
+    const candidates = [...new Set([
+        meaning,
+        ...meaning.split(/[、，,；;\/]/)
+    ].map(value => value
+        .replace(/^[a-z.\s]+/i, '')
+        .replace(/[（(].*?[）)]/g, '')
+        .trim())
+        .filter(value => /[\u4e00-\u9fff]/.test(value)))]
+        .sort((a, b) => b.length - a.length);
+
+    for (const candidate of candidates) {
+        if (exampleTw.includes(candidate)) return exampleTw.replace(candidate, '＿＿＿');
+    }
+
+    // 中文例句常會因語法把「搶劫」寫成「搶了」；安全地遮住可辨識的詞幹。
+    for (const candidate of candidates) {
+        for (let length = candidate.length - 1; length >= 1; length--) {
+            const stem = candidate.slice(0, length);
+            if (exampleTw.includes(stem)) return exampleTw.replace(stem, '＿＿＿');
+        }
+    }
+
+    return exampleTw;
 }
 
 // 從 main.js 取得全域物件與切換函數
@@ -154,20 +205,20 @@ function startReviewFlow() {
     currentMode = 'review';
     
     const learnedIds = StorageService.getLearnedWords();
-    const mistakesObj = StorageService.getMistakes();
-    const reviewMeta = StorageService.getReviewMeta();
     
     if (learnedIds.length === 0) {
         alert("你還沒有學習任何單字，先去「學習新單字」吧！");
         return;
     }
     
-    // 錯誤次數是主要排序；同分時再看最近答錯與距離上次複習的時間。
-    // 沒有錯誤紀錄的已學單字仍會自然補足剩餘名額。
+    // 每日複習固定混合當日新字與較早學過的單字，避免高錯誤字造成題目重複。
+    // 若任一來源不足，再從其餘已學單字隨機補足。
     const availableWordIds = new Set(wordList.map(word => word.id));
-    const finalIds = rankReviewWordIds(learnedIds, mistakesObj, reviewMeta)
-        .filter(id => availableWordIds.has(id))
-        .slice(0, WORDS_PER_DAY);
+    const finalIds = selectDailyReviewWordIds(
+        learnedIds,
+        StorageService.getTodayLearnedWords(),
+        availableWordIds
+    );
     
     // 將 ID 轉換回 wordObj
     currentBatch = finalIds.map(id => wordList.find(w => w.id === id)).filter(w => w);
@@ -177,8 +228,11 @@ function startReviewFlow() {
         return;
     }
     
-    // 複習模式跳過字卡，直接進入選擇題練習
-    startMCPractice();
+    // 複習沿用學習流程，先以字卡建立語意與例句脈絡，再進入測驗。
+    currentLearnIndex = 0;
+    switchView('learn-view');
+    updateQuestTrail(1);
+    showLearnCard();
 }
 
 // 階段 1：展示單字卡
@@ -445,6 +499,7 @@ function showFillQuestion() {
     const targetWordObj = currentBatch[currentFillIndex];
     const clozeQuestion = createClozeQuestion(targetWordObj);
     document.getElementById('fill-example-en').textContent = clozeQuestion.sentence;
+    document.getElementById('fill-example-tw').textContent = maskClozeTranslation(targetWordObj);
     
     const inputField = document.getElementById('fill-input');
     const submitBtn = document.getElementById('btn-fill-submit');
@@ -518,6 +573,7 @@ function finishLearningSession() {
         currentBatch.forEach(word => {
             StorageService.addLearnedWord(word.id);
         });
+        StorageService.recordTodayLearnedWords(currentBatch.map(word => word.id));
         document.querySelector('#complete-view h1').textContent = '完成今日任務';
         document.querySelector('#complete-view p').textContent = `你已經學會了 ${currentBatch.length} 個新單字！`;
     } else {

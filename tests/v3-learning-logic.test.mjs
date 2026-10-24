@@ -68,9 +68,10 @@ function runSuite(label, relativeRoot) {
     `[0, 2, 5, 8].map(count => getClozeHint(${fixtureWord}, count).text)`
   );
   assert.equal(hintTexts[0], '');
-  assert.match(hintTexts[1], /行星.*首字母 P/);
-  assert.match(hintTexts[2], /行星.*首字母 P.*尾字母 t/);
+  assert.match(hintTexts[1], /^提示：行星，首字母 P。$/);
+  assert.match(hintTexts[2], /^提示：行星，首字母 P，尾字母 t。$/);
   assert.match(hintTexts[3], /正確答案是 planet/);
+  assert.equal(hintTexts.some(text => text.includes('行星')), true);
   assert.equal(evaluate(context, 'StorageService.getMistakes()[4]'), 8);
 
   const legacyRanked = evaluate(
@@ -79,15 +80,33 @@ function runSuite(label, relativeRoot) {
   );
   assert.deepEqual(Array.from(legacyRanked), [4, 3, 2, 1]);
 
-  const ranked = evaluate(
-    context,
-    'rankReviewWordIds(StorageService.getLearnedWords(), StorageService.getMistakes(), StorageService.getReviewMeta())'
-  );
-  assert.deepEqual(Array.from(ranked.slice(0, 5)), [4, 3, 7, 6, 2]);
+  evaluate(context, 'StorageService.recordTodayLearnedWords([1, 2]);');
+  const todayRecord = evaluate(context, 'JSON.parse(localStorage.getItem(StorageService.key("todayLearnedWords")))');
+  assert.equal(todayRecord.ids.length, 2);
 
-  evaluate(context, 'startMCPractice = () => {}; startReviewFlow();');
+  evaluate(context, 'switchView = () => {}; updateQuestTrail = () => {}; showLearnCard = () => { reviewCardsShown = true; }; startReviewFlow();');
   const selected = evaluate(context, 'currentBatch.map(word => word.id)');
-  assert.deepEqual(Array.from(selected), [4, 3, 7, 6, 2]);
+  assert.equal(selected.length, 5);
+  assert.equal(selected.filter(id => [1, 2].includes(id)).length, 2);
+  assert.equal(selected.filter(id => [3, 4, 5, 6, 7].includes(id)).length, 3);
+  assert.equal(new Set(selected).size, 5);
+  assert.equal(evaluate(context, 'reviewCardsShown'), true);
+
+  const fallbackSelection = evaluate(
+    context,
+    'selectDailyReviewWordIds([1, 2, 3], [1, 2], new Set([1, 2, 3]))'
+  );
+  assert.deepEqual(new Set(fallbackSelection), new Set([1, 2, 3]));
+
+  const maskedTranslation = evaluate(
+    context,
+    "maskClozeTranslation({ translation: '搶劫', example_tw: '小偷搶了銀行。' })"
+  );
+  assert.equal(maskedTranslation, '小偷＿＿＿了銀行。');
+  assert.equal(
+    evaluate(context, "maskClozeTranslation({ translation: '負擔得起', example_tw: '我負擔得起這本書。' })"),
+    '我＿＿＿這本書。'
+  );
 
   const newMistakeCount = evaluate(context, 'StorageService.addMistake(1, 123456)');
   assert.equal(newMistakeCount, 1);
@@ -98,13 +117,19 @@ function runSuite(label, relativeRoot) {
   assert.equal(evaluate(reloaded, 'StorageService.getReviewMeta()[1].lastMistakeAt'), 123456);
   assert.equal(evaluate(reloaded, 'StorageService.getReviewMeta()[1].lastReviewedAt'), 234567);
   assert.equal(evaluate(reloaded, 'StorageService.getReviewMeta()[4].lastReviewedAt'), 234567);
+  assert.deepEqual(
+    Array.from(evaluate(reloaded, 'StorageService.getTodayLearnedWords()')),
+    [1, 2]
+  );
 
   return {
     version: label,
     hints: ['0:none', '2:basic', '5:strong', '8:answer'],
     answerRevealKeepsMistakes: 'pass',
     legacyCountsWithoutMetadata: 'pass',
-    reviewTopFive: Array.from(selected),
+    dailyReviewMix: '2 today + 3 older (randomized)',
+    reviewStartsWithCards: 'pass',
+    clozeTranslationMasksTargetMeaning: 'pass',
     persistenceAfterReload: 'pass'
   };
 }
@@ -113,5 +138,12 @@ const results = [
   runSuite('junior', '.'),
   runSuite('7000', 'vocab-quest-7000')
 ];
+
+for (const relativeRoot of ['.', 'vocab-quest-7000']) {
+  const html = fs.readFileSync(path.join(projectRoot, relativeRoot, 'index.html'), 'utf8');
+  const learn = fs.readFileSync(path.join(projectRoot, relativeRoot, 'js/learn.js'), 'utf8');
+  assert.match(html, /id="fill-example-tw"/);
+  assert.match(learn, /fill-example-tw/);
+}
 
 console.log(JSON.stringify({ status: 'PASS', results }, null, 2));
